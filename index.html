@@ -54,8 +54,12 @@ svg{display:block}
 .hero img{
   position:absolute;inset:-2%;width:104%;height:104%;
   object-fit:cover;object-position:50% 64%;
-  will-change:filter,transform;
+  will-change:transform;
 }
+/* Pre-blurred copy: the filter is rendered once at page load (kept at
+   near-zero opacity so the browser rasterises it), then the menu only
+   fades its opacity — no first-open stall while the blur is computed. */
+.hero img.hero-blur{filter:blur(18px) saturate(.9);opacity:.001;will-change:opacity,transform}
 .scrim{
   position:fixed;inset:0;background:rgba(18,20,22,.28);
   opacity:0;visibility:hidden;z-index:5;
@@ -268,6 +272,7 @@ svg{display:block}
 <!-- Hero -->
 <div class="hero" aria-hidden="true">
   <img id="heroImg" src="assets/hero-snow.jpg" alt="">
+  <img id="heroBlur" class="hero-blur" src="assets/hero-snow.jpg" alt="">
 </div>
 <div class="scrim" id="scrim"></div>
 
@@ -506,7 +511,7 @@ $$('.btn, .link-cta, .card').forEach(el => {
 /* ==================================================================
    Open / close
 ================================================================== */
-const nav = $('#nav'), hero = $('#heroImg'), scrim = $('#scrim'), hdrBg = $('#hdrBg');
+const nav = $('#nav'), hero = $('#heroImg'), heroBlur = $('#heroBlur'), scrim = $('#scrim'), hdrBg = $('#hdrBg');
 const menuBtn = $('#menuBtn'), bars = $$('.burger i'), label = $('.menu-label');
 let open = false, level2 = null, activeModel = null, busy = null;
 
@@ -524,7 +529,8 @@ function burgerTo(x){
 }
 
 function backdrop(on){
-  gsap.to(hero,{filter:on?'blur(18px) saturate(.9)':'blur(0px) saturate(1)', scale:on?1.06:1, duration:1, ease:'power3.inOut'});
+  gsap.to(heroBlur,{opacity:on?1:.001, duration:on?.6:.8, ease:on?'power2.out':'power2.inOut'});
+  gsap.to([hero,heroBlur],{scale:on?1.06:1, duration:1, ease:'power3.inOut'});
   gsap.to(scrim,{autoAlpha:on?1:0, duration:.8, ease:'power2.inOut'});
   gsap.to(hdrBg,{autoAlpha:on?1:0, duration:.6, ease:'power2.inOut', delay:on?0:.25});
 }
@@ -735,7 +741,7 @@ mq.addEventListener('change', () => {
   gsap.killTweensOf('*');
   open = false;
   menuBtn.setAttribute('aria-expanded','false');
-  gsap.set([nav,'.l2','.l3','#mL1','.m-l2','#divider',scrim,hdrBg,hero,label,...bars,'.t-list li','.d-line > *'],{clearProps:'all'});
+  gsap.set([nav,'.l2','.l3','#mL1','.m-l2','#divider',scrim,hdrBg,hero,heroBlur,label,...bars,'.t-list li','.d-line > *'],{clearProps:'all'});
   resetLevels();
 });
 </script>
