@@ -83,7 +83,7 @@ svg{display:block}
 .burger i:nth-child(1){top:0}
 .burger i:nth-child(2){top:6px}
 .burger i:nth-child(3){top:12px}
-.menu-label{display:inline-block;overflow:hidden}
+.menu-label{display:inline-block;overflow:hidden;line-height:1;padding-top:1px;white-space:nowrap}
 
 .icon-btn{width:40px;height:40px;display:grid;place-items:center;margin:0 -10px}
 .icon-btn svg{width:20px;height:20px;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
@@ -277,7 +277,7 @@ svg{display:block}
   <div class="hdr-left">
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">
       <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="menu-label"><span class="roll" data-roll>Menu</span></span>
+      <span class="menu-label">Menu</span>
       <span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Toggle navigation</span>
     </button>
   </div>
@@ -477,7 +477,6 @@ function rollIn(host){
     onComplete(){ gsap.set(chars,{yPercent:0}); host._rolling=false; }
   });
 }
-$$('.menu-btn').forEach(el => el.addEventListener('mouseenter', () => rollIn(el)));
 
 /* menu items: gentle shift to the right on hover */
 function nudge(el){
@@ -485,6 +484,13 @@ function nudge(el){
   el.addEventListener('mouseleave', () => gsap.to(el,{x:0,duration:.6,ease:'power3.out',overwrite:'auto'}));
 }
 $$('.t-item').forEach(nudge);
+
+/* menu button: same gentle shift to the right as the menu items */
+{
+  const lbl = $('.menu-label');
+  $('#menuBtn').addEventListener('mouseenter', () => gsap.to(lbl,{x:8,duration:.6,ease:'power3.out',overwrite:'auto'}));
+  $('#menuBtn').addEventListener('mouseleave', () => gsap.to(lbl,{x:0,duration:.6,ease:'power3.out',overwrite:'auto'}));
+}
 
 /* arrow fly-out / fly-in on buttons + CTA links */
 $$('.btn, .link-cta, .card').forEach(el => {
