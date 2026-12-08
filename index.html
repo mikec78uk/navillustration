@@ -488,7 +488,7 @@ $$('.t-item').forEach(nudge);
 /* menu button: same gentle shift to the right as the menu items */
 {
   const lbl = $('.menu-label');
-  $('#menuBtn').addEventListener('mouseenter', () => gsap.to(lbl,{x:8,duration:.6,ease:'power3.out',overwrite:'auto'}));
+  $('#menuBtn').addEventListener('mouseenter', () => gsap.to(lbl,{x:4,duration:.6,ease:'power3.out',overwrite:'auto'}));
   $('#menuBtn').addEventListener('mouseleave', () => gsap.to(lbl,{x:0,duration:.6,ease:'power3.out',overwrite:'auto'}));
 }
 
