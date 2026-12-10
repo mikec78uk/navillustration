@@ -154,9 +154,9 @@ body.hdr-hidden .hdr{transform:translateY(-100%)}
 .ml-acts a{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
 .ml-acts svg{width:16px;height:16px}
 .ml-bg{position:absolute;right:0;top:0;width:60%;height:56%;overflow:hidden}
-.ml-front{position:absolute;left:10%;right:16%;bottom:9%;aspect-ratio:16/9;overflow:hidden;z-index:2;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
-.ml-detail{position:absolute;right:5%;bottom:5%;width:19%;aspect-ratio:3/4;overflow:hidden;z-index:3;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
-.ml-bg img,.ml-front img,.ml-detail img{width:100%;height:100%;object-fit:cover}
+/* the car fills the lower part of the column, inset by a margin on three sides */
+.ml-front{position:absolute;left:40px;right:40px;bottom:40px;top:46%;overflow:hidden;z-index:2;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.ml-bg img,.ml-front img{width:100%;height:100%;object-fit:cover}
 
 /* ------------------------------------------------------------------
    Page
@@ -962,13 +962,13 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
 ================================================================== */
 const A = f => 'assets/rr/' + f;
 const MODELS = [
-  { id:'rr', name:'Range Rover', thumb:'thumb1.jpg', front:'model-rr.jpg', bg:'sil-int2.jpg', detail:'p1-s.jpg',
+  { id:'rr', name:'Range Rover', thumb:'thumb1.jpg', front:'model-rr.jpg', bg:'sil-int2.jpg',
     fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £xxx,xxx',
     desc:'The original luxury SUV. Peerless refinement, effortless capability and a serene, modern interior.' },
-  { id:'gt', name:'Range Rover GT', thumb:'thumb2.jpg', front:'model-gt.jpg', bg:'p2-s.jpg', detail:'nav-explore.jpg',
+  { id:'gt', name:'Range Rover GT', thumb:'thumb2.jpg', front:'model-gt.jpg', bg:'p2-s.jpg',
     fuel:'Electric', price:'From £xx,xxx',
     desc:'Grand touring, reimagined. A lower, sleeker Range Rover built for long, unhurried journeys.' },
-  { id:'sport', name:'Range Rover Sport', thumb:'thumb3.jpg', front:'model-sport.jpg', bg:'sil-int1.jpg', detail:'model-sport-detail.jpg',
+  { id:'sport', name:'Range Rover Sport', thumb:'thumb3.jpg', front:'model-sport.jpg', bg:'sil-int1.jpg',
     fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £xx,xxx',
     desc:'Dynamic and assured. The most driver-focused Range Rover, with presence to match.' },
 ];
@@ -979,7 +979,7 @@ document.getElementById('modelRows').innerHTML = MODELS.map(m =>
 document.getElementById('mModels').innerHTML = MODELS.map(m =>
   `<a href="#"><img src="${A(m.thumb)}" alt="">${m.name}</a>`).join('');
 // warm the cache so the third column swaps instantly
-MODELS.forEach(m => [m.front, m.bg, m.detail].forEach(f => { const i = new Image(); i.src = A(f); }));
+MODELS.forEach(m => [m.front, m.bg].forEach(f => { const i = new Image(); i.src = A(f); }));
 document.querySelectorAll('[data-img]').forEach(a => { const i = new Image(); i.src = A(a.dataset.img); });
 
 /* ==================================================================
@@ -1089,7 +1089,6 @@ function setL3(spec, first){
     L.innerHTML = `
       <div class="ml-bg"><img src="${A(m.bg)}" alt=""></div>
       <div class="ml-front"><img src="${A(m.front)}" alt="${m.name}"></div>
-      <div class="ml-detail"><img src="${A(m.detail)}" alt=""></div>
       <div class="ml-text">
         <h3 class="ml-name">${m.name}</h3>
         <p class="ml-fuel lbl-s">${m.fuel}</p>
@@ -1104,17 +1103,21 @@ function setL3(spec, first){
       </div>`;
     l3.appendChild(L);
     $$('a', L).forEach(a => a.addEventListener('click', e => e.preventDefault()));
+    // the car fills the space below the text, with the same margin all round
+    const fit = () => { const t = $('.ml-text', L); $('.ml-front', L).style.top = Math.max(t.offsetTop + t.offsetHeight + 40, L.clientHeight * .4) + 'px'; };
+    L._fit = fit; fit();
     // Bentley's model swap: the panel fades in while each image layer slides
-    // into place from its own offset (car from the left, backdrop and detail
+    // into place from its own offset (car from the left, backdrop
     // from the right), all on the same long ease-out
     const d = first ? .15 : 0;
     gsap.fromTo(L,{autoAlpha:0},{autoAlpha:1,duration:1,ease:EASE,delay:d,onComplete:() => { layers.forEach(o => o.remove()); film.pause(); }});
     gsap.fromTo($('.ml-front', L),{x:-65},{x:0,duration:1,ease:EASE,delay:d});
     gsap.fromTo($('.ml-bg', L),{x:40},{x:0,duration:1,ease:EASE,delay:d});
-    gsap.fromTo($('.ml-detail', L),{x:20},{x:0,duration:1,ease:EASE,delay:d});
     gsap.fromTo($$('.ml-text > *', L),{y:12},{y:0,duration:1,ease:EASE,stagger:.04,delay:d});
   }
 }
+
+addEventListener('resize', () => $$('.l3-layer.ml').forEach(L => L._fit && L._fit()));
 
 function setModel(id){
   if (activeModel === id) return;
