@@ -251,11 +251,29 @@ body.hdr-hidden .subnav{top:0}
 .sub-links a.on{color:var(--ink);font-weight:700}
 .sub-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
 .sub-links a.on::after{transform:scaleX(1);transform-origin:left}
-.sub-cta{height:100%;padding:0 66px;margin-left:auto;display:flex;align-items:center;gap:14px;background:#ff4747;
+.sub-po{position:relative;height:100%;margin-left:auto;flex:none}
+.sub-cta{height:100%;padding:0 66px;display:flex;align-items:center;gap:14px;background:#ff4747;border:0;cursor:pointer;
   font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-stretch:var(--f-wide);color:var(--ink);white-space:nowrap;
   position:relative;overflow:hidden;isolation:isolate}
 .sub-cta::before{content:"";position:absolute;inset:0;background:var(--red-dark);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
 .sub-cta:hover::before{transform:scaleY(1)}
+.po-chev{width:14px;height:14px;rotate:90deg;transition:rotate .45s cubic-bezier(.7,0,.2,1),color .3s}
+.sub-po.open .sub-cta{background:#2d2c2c;color:#f4f6f6}
+.sub-po.open .sub-cta::before{display:none}
+.sub-po.open .po-chev{rotate:-90deg;color:#fb4146}
+.po-panel{position:absolute;right:0;top:100%;min-width:100%;width:max-content;padding:4px 16px 16px;background:#2d2c2c;
+  display:flex;flex-direction:column;gap:16px;visibility:hidden;clip-path:inset(0 0 100% 0)}
+.po-btn{display:flex;align-items:center;justify-content:center;gap:14px;height:48px;padding:0 24px;border:2px solid #f4f6f6;color:#f4f6f6;
+  font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-stretch:var(--f-wide);white-space:nowrap;
+  position:relative;overflow:hidden;isolation:isolate;transition:color .35s}
+.po-btn .arrow-box{display:inline-flex;width:16px;height:16px;color:#fb4146;overflow:hidden}
+.po-btn svg{width:16px;height:16px}
+.po-btn::before{content:"";position:absolute;inset:0;background:#f4f6f6;transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
+.po-btn:hover{color:var(--ink)}
+.po-btn:hover::before{transform:scaleY(1)}
+.po-btn.po-red{background:#fb4146;border-color:#fb4146;color:var(--ink)}
+.po-btn.po-red .arrow-box{color:var(--ink)}
+.po-btn.po-red::before{background:var(--red-dark)}
 .sub-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--paper-2)}
 .sub-progress i{position:absolute;inset:0;background:var(--dark);transform-origin:left;transform:scaleX(0)}
 
@@ -281,14 +299,16 @@ body.hdr-hidden .subnav{top:0}
 .subnav.compact .sub-links a{margin-left:var(--sub-indent);padding:12px 0;font-size:13px}
 .subnav.compact .sub-links a::after{bottom:6px}
 /* when the red CTA can't fit beside the current-section label, it moves into the dropdown */
-.subnav.no-cta .sub-cta{display:none}
+.subnav.no-cta .sub-po{display:none}
 .sub-cta-m{display:none}
-.subnav.compact.no-cta .sub-links .sub-cta-m{display:flex;align-self:stretch;margin:20px var(--pad-x) 0;padding:0 24px;height:56px;
-  justify-content:space-between;align-items:center;gap:14px;background:#ff4747;color:var(--ink);font-size:13px;font-weight:700;
-  letter-spacing:.1em;text-transform:uppercase;font-stretch:var(--f-wide);white-space:nowrap}
-.subnav.compact.no-cta .sub-links .sub-cta-m::after{display:none}
-.sub-cta-m .arrow-box{width:16px;height:16px;display:inline-flex}
-.sub-cta-m svg{width:16px;height:16px}
+.subnav.compact.no-cta .sub-links .sub-cta-m{display:flex;flex-direction:column;gap:12px;align-self:stretch;margin:20px var(--pad-x) 0}
+.po-m-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-stretch:var(--f-wide);color:var(--ink-soft);margin:0 0 4px}
+.subnav.compact .sub-links .sub-cta-m .po-btn{margin:0;padding:0 24px;justify-content:space-between;color:var(--ink);border-color:var(--ink)}
+.subnav.compact .sub-links .sub-cta-m .po-btn::after{display:none}
+.subnav.compact .sub-links .sub-cta-m .po-btn::before{background:var(--ink)}
+.subnav.compact .sub-links .sub-cta-m .po-btn:hover{color:#f4f6f6}
+.subnav.compact .sub-links .sub-cta-m .po-btn.po-red{color:var(--ink);border-color:#fb4146}
+.subnav.compact .sub-links .sub-cta-m .po-btn.po-red::before{background:var(--red-dark)}
 
 /* anchor sections clear the sticky bar */
 [data-anchor]{scroll-margin-top:var(--sub-h)}
@@ -357,12 +377,12 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 
 /* interior trims + colour swatches */
 .fslide > .trim + .trim{opacity:0}
-.swatches{position:absolute;right:var(--pad-x);bottom:64px;z-index:4;display:flex;flex-direction:column;
+.iscene .swatches{gap:0;position:absolute;right:var(--pad-x);bottom:64px;z-index:4;display:flex;flex-direction:column;
   background:rgba(255,255,255,.2);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px)}
-.swatch{width:56px;height:56px;border:2px solid transparent;padding:0;cursor:pointer;transition:border-color .3s}
-.swatch.on{border-color:#f4f6f6}
-.swatch:not(.on):not(.na):hover{border-color:rgba(244,246,246,.55)}
-.swatch.na{cursor:not-allowed}
+.iscene .swatch{width:56px;height:56px;border:2px solid transparent;padding:0;cursor:pointer;transition:border-color .3s}
+.iscene .swatch.on{border-color:#f4f6f6}
+.iscene .swatch:not(.on):not(.na):hover{border-color:rgba(244,246,246,.55)}
+.iscene .swatch.na{cursor:not-allowed}
 
 /* performance: title frame blurs back, spec grid builds over it */
 .pscene{background:#111}
@@ -591,8 +611,8 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   .fslide.zoom .zbox{top:20%;bottom:auto;height:52%}
   .zstage{width:100cqw;height:calc(100cqw * 9 / 16)}
   .iscene .fslide > img{top:0;height:100%}
-  .swatches{bottom:auto;top:calc(var(--sub-h) + 24px);flex-direction:row}
-  .swatch{width:40px;height:40px}
+  .iscene .swatches{bottom:auto;top:calc(var(--sub-h) + 24px);flex-direction:row}
+  .iscene .swatch{width:40px;height:40px}
   /* performance: not pinned on small screens; the grid stacks under the title frame */
   .pscene{margin-top:0;visibility:visible;height:auto;padding:calc(var(--sub-h) + 24px) var(--pad-x) 48px}
   .pscene .s-title{display:none}
@@ -822,13 +842,17 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
       <a href="#technology">Technology</a>
       <a href="#performance">Performance</a>
       <a href="#finance">Finance</a>
-      <a class="sub-cta-m" href="#"><span>In stock vehicles</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a>
+      <div class="sub-cta-m" role="group" aria-label="Purchase options"><p class="po-m-title">Purchase options</p><a class="po-btn po-red" href="#"><span>In stock models</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a><a class="po-btn" href="#"><span>Build and order</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a><a class="po-btn" href="#"><span>Get a finance quote</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a><a class="po-btn" href="#"><span>Book a test drive</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a></div>
     </nav>
     <button class="sub-toggle" id="subToggle" type="button" aria-expanded="false" aria-controls="subLinks" aria-label="Show page sections">
       <span class="sub-current" id="subCurrent"><span>Overview</span></span>
       <span class="sub-icon" aria-hidden="true"><i></i><i></i></span>
     </button>
-    <a class="sub-cta" href="#"><span>In stock vehicles</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a>
+    <!-- Purchase options: multi-action button (Figma "Nameplate sub-nav: multi-action button") -->
+    <div class="sub-po" id="subPO">
+      <button class="sub-cta" id="poBtn" type="button" aria-expanded="false" aria-controls="poPanel"><span>Purchase options</span><svg class="po-chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <div class="po-panel" id="poPanel"><a class="po-btn po-red" href="#"><span>In stock models</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a><a class="po-btn" href="#"><span>Build and order</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a><a class="po-btn" href="#"><span>Get a finance quote</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a><a class="po-btn" href="#"><span>Book a test drive</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a></div>
+    </div>
     <div class="sub-progress"><i id="subProg"></i></div>
   </div>
 
@@ -1264,7 +1288,7 @@ $$('.t-item').forEach(nudge);
 }
 
 /* arrow fly-out / fly-in on buttons + CTA links */
-$$('.btn, .link-cta, .card, .sub-cta').forEach(el => {
+$$('.btn, .link-cta, .card, .po-btn').forEach(el => {
   const svg = el.querySelector('.arrow-box svg, .card-name svg'); if (!svg) return;
   el.addEventListener('mouseenter', () => {
     gsap.timeline()
@@ -1560,7 +1584,7 @@ addEventListener('scroll', () => {
 /* ---- sticky sub nav: anchors, active section, scroll progress ---- */
 {
   const bar = $('#subnav'), list = $('#subLinks'), toggle = $('#subToggle'), cur = $('#subCurrent');
-  const links = $$('#subLinks a:not(.sub-cta-m)'), ctaM = $('#subLinks .sub-cta-m'), prog = $('#subProg');
+  const links = $$('#subLinks > a'), ctaM = $('#subLinks .sub-cta-m'), prog = $('#subProg');
   const items = [...links, ctaM];
   const sections = links.map(a => $(a.getAttribute('href')));
   const subH = () => bar.offsetHeight;
@@ -1584,6 +1608,7 @@ addEventListener('scroll', () => {
     }
     if (was !== clipped || wasNoCta !== noCta) {
       setOpen(false, true);
+      if (poOpen) setPO(false, true);
       gsap.set(items,{clearProps:'opacity,visibility,transform'});
       gsap.set(list,{clearProps:'visibility,clipPath'});
     }
@@ -1606,6 +1631,30 @@ addEventListener('scroll', () => {
           .set(list,{visibility:'hidden'});
   }
   toggle.addEventListener('click', () => setOpen(!open));
+
+  /* Purchase options: the red button opens a dark panel of actions */
+  const po = $('#subPO'), poBtn = $('#poBtn'), poPanel = $('#poPanel'), poItems = $$('.po-btn', poPanel);
+  let poOpen = false, poTl = null;
+  function setPO(on, instant){
+    if (poTl) { poTl.kill(); poTl = null; }
+    poOpen = on;
+    po.classList.toggle('open', on);
+    poBtn.setAttribute('aria-expanded', on);
+    if (instant) { gsap.set(poPanel,{visibility:on ? 'visible' : 'hidden',clipPath:on ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)'}); gsap.set(poItems,{clearProps:'opacity,visibility,transform'}); return; }
+    poTl = on
+      ? gsap.timeline()
+          .set(poPanel,{visibility:'visible'})
+          .fromTo(poPanel,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.5,ease:'power3.inOut'})
+          .fromTo(poItems,{autoAlpha:0,y:-10},{autoAlpha:1,y:0,duration:.45,stagger:.05,ease:'power3.out'},.12)
+      : gsap.timeline()
+          .to(poItems,{autoAlpha:0,duration:.18,ease:'power1.in'})
+          .to(poPanel,{clipPath:'inset(0 0 100% 0)',duration:.4,ease:'power3.inOut'},.04)
+          .set(poPanel,{visibility:'hidden'});
+  }
+  poBtn.addEventListener('click', () => setPO(!poOpen));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && poOpen) { setPO(false); poBtn.focus(); } });
+  document.addEventListener('click', e => { if (poOpen && !po.contains(e.target)) setPO(false); });
+  poItems.forEach(a => a.addEventListener('click', () => setPO(false)));
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus(); } });
   document.addEventListener('click', e => { if (open && !bar.contains(e.target)) setOpen(false); });
 
