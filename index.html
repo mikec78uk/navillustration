@@ -1446,13 +1446,18 @@ $$('.tx').forEach(tx => {
   // One progress value drives both the clip and the white frame, so the
   // revealed image can never run outside the frame's opening.
   const st = {p:0};
-  const ease1 = gsap.parseEase('power2.out'), ease2 = gsap.parseEase('power2.in');
   const draw = () => {
     const W = stage.clientWidth, H = stage.clientHeight, vm = Math.min(W, H) / 100;
     const hole = 14 * vm, bord = 7 * vm, p = st.p;
     let w, h, b;
-    if (p <= 1/3) { const e = ease1(p * 3); w = h = hole * e; b = bord * e; }
-    else { const e = ease2((p - 1/3) * 1.5); w = hole + (W - hole) * e; h = hole + (H - hole) * e; b = bord; }
+    // grow in at a steady rate, then keep that same speed going into the
+    // opening (no ease-out/ease-in pair, which made it stall in between)
+    if (p <= 1/3) { const e = p * 3; w = h = hole * e; b = bord * e; }
+    else {
+      const t = (p - 1/3) * 1.5;
+      const ow = (q, full) => { const a = Math.min(1, 2 * hole / (full - hole)); return hole + (full - hole) * (a * q + (1 - a) * q * q); };
+      w = ow(t, W); h = ow(t, H); b = bord;
+    }
     const t = (H - h) / 2, l = (W - w) / 2;
     rev.style.clipPath = `inset(${t}px ${l}px ${t}px ${l}px)`;
     frame.style.width = (w + 2*b) + 'px';
