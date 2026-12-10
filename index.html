@@ -259,6 +259,28 @@ body.hdr-hidden .subnav{top:0}
 .sub-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--paper-2)}
 .sub-progress i{position:absolute;inset:0;background:var(--dark);transform-origin:left;transform:scaleX(0)}
 
+/* compact sub nav (Figma DEF Nameplate Nav, mobile): used whenever the links
+   would be clipped. Badge + current section + menu icon; the links drop down. */
+.subnav{--sub-indent:calc(var(--pad-x) + 96px)}
+.sub-toggle{display:none;flex:1;height:100%;align-items:center;justify-content:space-between;gap:16px;padding-right:var(--pad-x);
+  background:none;border:0;cursor:pointer;color:var(--ink);text-align:left}
+.sub-current{position:relative;display:block;height:16px;overflow:hidden;font-size:13px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;font-stretch:var(--f-wide);line-height:16px;white-space:nowrap}
+.sub-current span{display:block}
+.sub-icon{position:relative;width:16px;height:16px;flex:none}
+.sub-icon i{position:absolute;left:0;right:0;height:1.6px;background:currentColor;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.sub-icon i:first-child{top:4.5px}
+.sub-icon i:last-child{top:10px}
+.subnav.open .sub-icon i:first-child{transform:translateY(2.75px) rotate(45deg)}
+.subnav.open .sub-icon i:last-child{transform:translateY(-2.75px) rotate(-45deg)}
+.subnav.compact .sub-toggle{display:flex}
+.subnav.compact .sub-toggle{padding-right:32px}
+.subnav.compact .sub-links{position:absolute;left:0;right:0;top:100%;height:auto;flex-direction:column;align-items:flex-start;gap:0;
+  padding:12px 0 28px;background:var(--paper);overflow:visible;visibility:hidden;clip-path:inset(0 0 100% 0);
+  box-shadow:0 24px 40px -24px rgba(0,0,0,.25)}
+.subnav.compact .sub-links a{margin-left:var(--sub-indent);padding:12px 0;font-size:13px}
+.subnav.compact .sub-links a::after{bottom:6px}
+
 /* anchor sections clear the sticky bar */
 [data-anchor]{scroll-margin-top:var(--sub-h)}
 
@@ -486,7 +508,10 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   .chapters{gap:12px;margin-top:8px}
   .chap{font-size:10px}
   .ctrl{width:40px;height:40px}
-  .sub-badge{width:36px;height:36px;margin:0 20px 0 var(--pad-x)}
+  .sub-badge{width:32px;height:32px;margin:0 16px 0 var(--pad-x)}
+  .subnav{--sub-indent:calc(var(--pad-x) + 48px)}
+  .sub-current{font-size:12px;letter-spacing:.06em}
+  .subnav.compact .sub-links a{font-size:12px;letter-spacing:.06em}
   .sub-links{gap:28px;padding-right:20px}
   .sub-links a{font-size:12px}
   .sub-cta{display:none}
@@ -722,6 +747,10 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
       <a href="#performance">Performance</a>
       <a href="#finance">Finance</a>
     </nav>
+    <button class="sub-toggle" id="subToggle" type="button" aria-expanded="false" aria-controls="subLinks" aria-label="Show page sections">
+      <span class="sub-current" id="subCurrent"><span>Overview</span></span>
+      <span class="sub-icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
     <a class="sub-cta" href="#"><span>In stock vehicles</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a>
     <div class="sub-progress"><i id="subProg"></i></div>
   </div>
@@ -1389,26 +1418,91 @@ addEventListener('scroll', () => {
 
 /* ---- sticky sub nav: anchors, active section, scroll progress ---- */
 {
+  const bar = $('#subnav'), list = $('#subLinks'), toggle = $('#subToggle'), cur = $('#subCurrent');
   const links = $$('#subLinks a'), prog = $('#subProg');
   const sections = links.map(a => $(a.getAttribute('href')));
-  const subH = () => $('#subnav').offsetHeight;
+  const subH = () => bar.offsetHeight;
+  const isCompact = () => bar.classList.contains('compact');
+  let open = false, openTl = null;
+
+  /* compact mode (Figma "DEF Nameplate Nav" mobile): whenever the full row
+     of links would be clipped, show the current section + a menu icon */
+  function fit(){
+    const was = isCompact();
+    bar.classList.remove('compact');
+    const clipped = list.scrollWidth > list.clientWidth + 1;
+    bar.classList.toggle('compact', clipped);
+    if (was !== clipped) {
+      setOpen(false, true);
+      gsap.set(links,{clearProps:'opacity,visibility,transform'});
+      gsap.set(list,{clearProps:'visibility,clipPath'});
+    }
+  }
+
+  function setOpen(on, instant){
+    if (openTl) { openTl.kill(); openTl = null; }
+    open = on;
+    bar.classList.toggle('open', on);
+    toggle.setAttribute('aria-expanded', on);
+    if (!isCompact() || instant) return;
+    openTl = on
+      ? gsap.timeline()
+          .set(list,{visibility:'visible'})
+          .fromTo(list,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.55,ease:'power3.inOut'})
+          .fromTo(links,{autoAlpha:0,y:-10},{autoAlpha:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},.15)
+      : gsap.timeline()
+          .to(links,{autoAlpha:0,duration:.2,ease:'power1.in'})
+          .to(list,{clipPath:'inset(0 0 100% 0)',duration:.4,ease:'power3.inOut'},.05)
+          .set(list,{visibility:'hidden'});
+  }
+  toggle.addEventListener('click', () => setOpen(!open));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus(); } });
+  document.addEventListener('click', e => { if (open && !bar.contains(e.target)) setOpen(false); });
+
+  /* hover nudge on the dropdown items, in step with the main menu */
+  links.forEach(a => {
+    a.addEventListener('mouseenter', () => { if (isCompact()) gsap.to(a,{x:8,duration:.4,ease:'power3.out'}); });
+    a.addEventListener('mouseleave', () => { if (isCompact()) gsap.to(a,{x:0,duration:.4,ease:'power3.out'}); });
+  });
+
   $$('#subnav a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const t = $(a.getAttribute('href')); if (!t) return;
     e.preventDefault();
+    if (open) setOpen(false);
     const y = t.getBoundingClientRect().top + scrollY - (t.id === 'hero' ? 0 : subH()) + 1;
     scrollTo({top: t.id === 'hero' ? 0 : y, behavior: reduce ? 'auto' : 'smooth'});
   }));
+
+  /* current-section label rolls to the new name */
+  function setLabel(text, dir){
+    const spans = [...cur.children], old = spans[spans.length - 1];
+    if (old.textContent === text) return;
+    spans.slice(0, -1).forEach(sp => sp.parentNode.removeChild(sp));
+    const nu = document.createElement('span'); nu.textContent = text;
+    cur.appendChild(nu);
+    gsap.set(old,{position:'absolute',left:0,top:0});
+    gsap.fromTo(old,{yPercent:0},{yPercent:-100 * dir,duration:.45,ease:'power3.inOut',
+      onComplete:() => { if (old.parentNode) old.parentNode.removeChild(old); }});
+    gsap.fromTo(nu,{yPercent:100 * dir},{yPercent:0,duration:.45,ease:'power3.inOut'});
+  }
+
   let activeI = 0;
   function update(){
     const max = document.documentElement.scrollHeight - innerHeight;
     gsap.set(prog,{scaleX: max > 0 ? scrollY / max : 0});
-    const line = $('#subnav').getBoundingClientRect().bottom + 2;
+    const line = bar.getBoundingClientRect().bottom + 2;
     let i = 0;
     sections.forEach((s,j) => { if (s.getBoundingClientRect().top <= line) i = j; });
-    if (i !== activeI){ activeI = i; links.forEach((a,j) => a.classList.toggle('on', j === i)); }
+    if (i !== activeI){
+      const dir = i > activeI ? 1 : -1; activeI = i;
+      links.forEach((a,j) => a.classList.toggle('on', j === i));
+      setLabel(links[i].textContent.trim(), dir);
+    }
   }
   addEventListener('scroll', update, {passive:true});
-  addEventListener('resize', update);
+  addEventListener('resize', () => { fit(); update(); });
+  if (document.fonts) document.fonts.ready.then(fit);
+  fit();
   update();
 }
 
