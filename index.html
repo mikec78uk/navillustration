@@ -669,7 +669,11 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 }
 .note b{font-weight:700}
 .note a{text-decoration:underline}
-.note button{position:absolute;top:6px;right:8px;color:#fff;opacity:.6;font-size:14px}
+.note > button{position:absolute;top:6px;right:8px;color:#fff;opacity:.6;font-size:14px}
+.np-switch{display:flex;gap:2px;padding:3px;margin:8px 0 10px;border-radius:999px;background:rgba(255,255,255,.12);width:max-content}
+.np-switch a{padding:6px 14px;border-radius:999px;text-decoration:none!important;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.72);transition:background .3s,color .3s}
+.np-switch a:hover{color:#fff}
+.np-switch a[aria-current="page"]{background:#fff;color:#141618}
 @media (max-width:899px){.note{left:16px;right:16px;max-width:none}}
 @media (prefers-reduced-motion: reduce){ .t-item::after,.u-link,.btn::before,.hdr,.subnav{transition:none} }
 </style>
@@ -1193,7 +1197,9 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 
 <div class="note" id="note">
   <button aria-label="Hide note" onclick="this.parentNode.remove()">×</button>
-  <b>Defender nameplate mock-up.</b> The global nav sits in a solid header that hides on scroll down and returns on scroll up. Open the menu to see the page blur behind it. Earlier transparent-header version: <a href="transparent-hero.html">transparent-hero.html</a>. Copy and prices are placeholders.
+  <b>Nameplate mock-ups</b>
+  <div class="np-switch" role="group" aria-label="Switch nameplate"><a href="index.html" aria-current="page">Defender</a><a href="range-rover.html">Range Rover</a></div>
+  The global nav sits in a solid header that hides on scroll down and returns on scroll up. Open the menu to see the page blur behind it. Earlier transparent-header version: <a href="transparent-hero.html">transparent-hero.html</a>. Copy and prices are placeholders.
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

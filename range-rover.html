@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Range Rover Electric — Nameplate Mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- EB Garamond italic stands in for FS Brabo; Helvetica Neue stands in for Helvetica Now -->
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   Tokens (Figma "RANGE ROVER" library)
+------------------------------------------------------------------- */
+:root{
+  --night:#050505;
+  --cream:#fcf9f3;
+  --cream-2:#fcf8f0;
+  --g600:#5b5a5a;
+  --g700:#3e3e3e;
+  --g800:#373737;
+  --line:#cdcdcd;
+  --n50:#f3f3f3;
+  --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --serif:"EB Garamond","FS Brabo Pro",Georgia,serif;
+  --hdr-h:78px;
+  --sub-h:78px;
+  --pad-x:64px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  /* menu columns (Figma @1920: 440 / 512 / rest) */
+  --l1-w:clamp(280px, 22.9vw, 440px);
+  --l2-w:clamp(320px, 26.6vw, 512px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-gutter:stable}
+html.locked{overflow:hidden}
+body{font-family:var(--sans);color:var(--night);background:var(--cream);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+svg{display:block}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--night);outline-offset:3px}
+
+/* type */
+.lbl{font-size:14px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;line-height:16px}
+.lbl-s{font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;line-height:16px}
+.h3{font-size:32px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
+.h4{font-size:24px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.2}
+.h5{font-size:20px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.2}
+.body{font-size:16px;line-height:24px;color:var(--g600)}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400}
+
+/* buttons */
+.arr{width:16px;height:16px;flex:none;overflow:hidden;position:relative}
+.arr svg{width:16px;height:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:48px;padding:0 20px;border:1px solid var(--night);
+  font-size:14px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;position:relative;overflow:hidden;isolation:isolate;transition:color .4s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--night);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
+.btn:hover{color:#fff}
+.btn:hover::before{transform:scaleY(1)}
+.btn.solid{background:var(--night);color:#fff}
+.btn.solid::before{background:#2b2b2b}
+.link{display:inline-flex;align-items:center;gap:12px;font-size:14px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+  background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:3px;transition:background-size .45s cubic-bezier(.7,0,.2,1)}
+.link:hover{background-size:calc(100% - 28px) 1px}
+.link.s{font-size:12px}
+
+/* frosted page behind the open menu */
+.scrim{position:fixed;inset:0;z-index:15;background:rgba(30,26,20,.18);
+  -webkit-backdrop-filter:blur(18px) saturate(.9);backdrop-filter:blur(18px) saturate(.9);opacity:0;visibility:hidden}
+
+/* ------------------------------------------------------------------
+   Header
+------------------------------------------------------------------- */
+.hdr{position:fixed;top:0;left:0;right:0;height:var(--hdr-h);z-index:30;display:flex;align-items:center;padding:0 var(--pad-x);
+  background:var(--cream);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+body.menu-open .hdr{background:#fff}
+body.hdr-hidden .hdr{transform:translateY(-100%)}
+.hdr-side{flex:1;display:flex;align-items:center;gap:24px}
+.hdr-side.r{justify-content:flex-end}
+.logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.logo img{width:196px;height:auto}
+.menu-btn{display:flex;align-items:center;gap:14px;height:40px}
+.burger{position:relative;width:18px;height:12px}
+.burger i{position:absolute;left:0;width:100%;height:1.5px;background:currentColor}
+.burger i:first-child{top:2px}
+.burger i:last-child{top:9px}
+.menu-label{position:relative;display:block;height:16px;overflow:hidden}
+.menu-label span{display:block}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;margin:0 -10px}
+.icon-btn svg{width:20px;height:20px;transition:transform .35s var(--ease)}
+.icon-btn:hover svg{transform:scale(1.12)}
+
+/* ------------------------------------------------------------------
+   Navigation (desktop): L1 | L2 | brand media. With a second column open
+   the panel spans the full width; the third column fills what is left.
+------------------------------------------------------------------- */
+.nav{position:fixed;left:0;top:var(--hdr-h);bottom:0;z-index:20;width:var(--l1-w);background:#fff;visibility:hidden;overflow:hidden;clip-path:inset(0 100% 0 0)}
+.col{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.col::-webkit-scrollbar{display:none}
+.l1{left:0;width:var(--l1-w);padding:32px 32px 40px var(--pad-x);justify-content:space-between}
+.l2{left:var(--l1-w);width:var(--l2-w);padding:32px 32px 40px;visibility:hidden}
+.divider{position:absolute;top:32px;bottom:40px;left:var(--l1-w);width:1px;background:var(--line);transform-origin:top;transform:scaleY(0)}
+.l3{position:absolute;top:0;bottom:0;right:0;left:calc(var(--l1-w) + var(--l2-w));overflow:hidden;visibility:hidden;background:var(--cream)}
+
+.t-list{display:flex;flex-direction:column;gap:24px}
+.t-item{position:relative;display:inline-flex;align-items:center;gap:10px;padding-bottom:6px;text-align:left;
+  font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:16px;transition:color .3s}
+.t-item .chev{width:14px;height:14px}
+.t-item::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:var(--uw,100%);background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.t-item.has-chev{--uw:calc(100% - 24px)}
+.t-item.is-active::after,.t-item:hover::after{transform:scaleX(1);transform-origin:left}
+.t-list:hover .t-item:not(:hover):not(.is-active),.t-list.has-active .t-item:not(:hover):not(.is-active){color:#8c8b88}
+.l1-foot{display:flex;flex-direction:column;gap:32px}
+.l1-foot .btn{align-self:flex-start}
+.util{display:flex;flex-direction:column;gap:18px}
+.u-link{align-self:flex-start;font-size:16px;line-height:20px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .45s cubic-bezier(.7,0,.2,1)}
+.u-link:hover{background-size:100% 1px}
+.u-link sup{font-size:9px;margin-left:2px}
+
+/* models column */
+.m-rows{display:flex;flex-direction:column;gap:20px}
+.m-row{display:flex;align-items:center;gap:24px}
+.m-thumb{width:clamp(150px,12.5vw,240px);aspect-ratio:240/139;overflow:hidden;flex:none;background:var(--n50)}
+.m-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.m-row:hover .m-thumb img,.m-row.is-active .m-thumb img{transform:scale(1.06)}
+.m-row .t-item{padding-bottom:4px}
+.sec-links{display:flex;flex-direction:column;gap:24px;margin-top:48px}
+
+/* third column: brand film / brand image / model detail */
+.l3-layer{position:absolute;inset:0;overflow:hidden;z-index:3}
+.l3-layer > img{width:100%;height:100%;object-fit:cover}
+.bv{position:absolute;inset:0;background:#2b2a27}
+.bv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.bv::after{content:"";position:absolute;inset:auto 0 0;height:40%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.35));pointer-events:none}
+.bv-ui{position:absolute;left:32px;right:32px;bottom:28px;z-index:2;display:flex;align-items:center;gap:16px;color:#fff}
+.circ{width:56px;height:56px;border-radius:50%;border:1px solid #fff;display:grid;place-items:center;background:rgba(0,0,0,.2);
+  -webkit-backdrop-filter:blur(25px);backdrop-filter:blur(25px);color:#fff;flex:none}
+.circ svg{width:14px;height:14px}
+.bv-ui .circ{width:44px;height:44px}
+.bv-bar{flex:1;height:1px;background:rgba(255,255,255,.35);position:relative;overflow:hidden}
+.bv-bar i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+
+/* model detail (Bentley-style layered composition) */
+.ml{background:var(--cream)}
+.ml-text{position:absolute;left:40px;top:40px;width:min(300px,34%);display:flex;flex-direction:column;gap:16px;z-index:4}
+.ml-name{font-size:clamp(22px,1.6vw,30px);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
+.ml-fuel{color:var(--g600)}
+.ml-desc{font-size:15px;line-height:22px;color:var(--g700)}
+.ml-price{font-size:14px;color:var(--g600)}
+.ml-text .btn{align-self:flex-start;margin-top:8px}
+.ml-acts{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.ml-acts a{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.ml-acts svg{width:16px;height:16px}
+.ml-bg{position:absolute;right:0;top:0;width:60%;height:56%;overflow:hidden}
+.ml-front{position:absolute;left:10%;right:16%;bottom:9%;aspect-ratio:16/9;overflow:hidden;z-index:2;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.ml-detail{position:absolute;right:5%;bottom:5%;width:19%;aspect-ratio:3/4;overflow:hidden;z-index:3;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
+.ml-bg img,.ml-front img,.ml-detail img{width:100%;height:100%;object-fit:cover}
+
+/* ------------------------------------------------------------------
+   Page
+------------------------------------------------------------------- */
+main{padding-top:var(--hdr-h);overflow-x:clip}
+.wrap{padding-left:var(--pad-x);padding-right:var(--pad-x)}
+
+/* hero: quote with a hint of the film below the fold; scrolling opens it up */
+.rh{position:relative;height:calc(100svh - var(--hdr-h));min-height:560px;background:var(--cream);overflow:hidden}
+.rh-intro{position:absolute;left:50%;top:calc(43% - 20px);transform:translate(-50%,-50%);width:min(1100px,90vw);text-align:center;display:flex;flex-direction:column;gap:24px}
+.rh-intro .serif{font-size:24px;line-height:24px}
+.rh-intro h1{font-size:clamp(28px,2.1vw,40px);font-weight:700;letter-spacing:.02em;line-height:1.1;text-transform:uppercase}
+.rh-media{position:absolute;inset:0;background:#b4b4b4;clip-path:inset(86% 11.25% 0 11.25%)}
+.rh-slide{position:absolute;inset:0;visibility:hidden}
+.rh-slide img{width:100%;height:100%;object-fit:cover}
+.rh-media::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.36));pointer-events:none}
+.rh-ui{position:absolute;left:var(--pad-x);right:var(--pad-x);bottom:48px;z-index:2;display:flex;align-items:flex-end;gap:32px;color:#fff;visibility:hidden}
+.rh-ui h2{font-size:clamp(28px,2.1vw,40px);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;margin-right:auto;max-width:12ch}
+.chap{width:clamp(120px,11vw,200px);display:flex;flex-direction:column;gap:12px;text-align:left;color:rgba(255,255,255,.65);transition:color .3s}
+.chap.on{color:#fff}
+.chap .bar{height:2px;background:rgba(255,255,255,.3);position:relative;overflow:hidden}
+.chap .bar i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+
+/* sticky anchor bar */
+.jump-veil{position:fixed;inset:0;z-index:9;background:var(--cream);opacity:0;visibility:hidden;pointer-events:none}
+.subnav{position:sticky;top:var(--hdr-h);z-index:10;height:var(--sub-h);background:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad-x);transition:top .55s cubic-bezier(.2,.7,.2,1);border-bottom:1px solid #efece6}
+body.hdr-hidden .subnav{top:0}
+.dd{position:relative}
+.np-btn{display:flex;align-items:center;gap:4px;height:48px}
+.np-btn svg,.enq-btn svg.chev{width:16px;height:16px;transition:rotate .45s cubic-bezier(.7,0,.2,1)}
+.dd.open .np-btn svg{rotate:180deg}
+.dd-panel{position:absolute;top:calc(100% + 15px);background:#fff;visibility:hidden;clip-path:inset(0 0 100% 0);box-shadow:0 30px 50px -30px rgba(0,0,0,.25)}
+.dd.up .dd-panel{top:auto;bottom:calc(100% + 15px)}
+.np-panel{left:calc(var(--pad-x) * -1);width:clamp(440px,29vw,540px);padding:24px var(--pad-x) 32px}
+.np-list .t-item{white-space:nowrap}
+.np-head{color:var(--g600);margin-bottom:20px}
+.np-list{display:flex;flex-direction:column;gap:20px}
+.np-list a{display:flex;align-items:center;gap:20px}
+.np-list .t-item{padding-bottom:4px}
+.np-list img{width:96px;aspect-ratio:240/139;object-fit:cover;flex:none}
+.np-list .cur{color:var(--g600);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-left:auto}
+.sub-links{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);display:flex;gap:40px;align-items:center}
+.sub-links a{position:relative;height:100%;display:flex;align-items:center;color:var(--g600);transition:color .3s}
+.sub-links a:hover,.sub-links a.on{color:var(--night)}
+.sub-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--night);transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.sub-links a.on::after{transform:scaleX(1);transform-origin:left}
+.enq-btn .chev{rotate:90deg}
+.dd.open .enq-btn{background:var(--night);color:#fff}
+.dd.open .enq-btn .chev{rotate:-90deg}
+.enq-panel{right:0;width:max-content;min-width:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
+.enq-panel .btn{justify-content:space-between;width:100%}
+.sub-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.sub-prog i{position:absolute;inset:0;background:var(--night);transform-origin:left;transform:scaleX(0);opacity:.18}
+[data-anchor]{scroll-margin-top:var(--sub-h)}
+
+/* highlights / specs */
+.specs-sec{padding:164px 11.25% 164px}
+.specs-sec .h3{font-size:32px;line-height:40px;margin-bottom:48px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px}
+.stat{display:flex;flex-direction:column;gap:8px}
+.stat .lbl-s{color:var(--g700);letter-spacing:0}
+.stat-fig{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.stat-fig .num{font-size:32px;line-height:40px}
+.stat-fig .unit{font-size:16px;line-height:24px;color:var(--g700)}
+.stat-fig sup{font-size:10px}
+.rule{height:1px;background:var(--line);margin:24px 0}
+.ev-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.ev-tag{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.ev-tag svg{width:16px;height:16px}
+.ev-row p.body{font-size:14px;line-height:20px;color:var(--g700)}
+.ev-row small{display:block;margin-top:24px;font-size:12px;line-height:16px;color:var(--g700)}
+
+/* design: pinned sequence of CGI states */
+.sil{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--cream-2)}
+.sil-layer{position:absolute;inset:0;visibility:hidden}
+.sil-layer.l-top img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.sil-layer.l-angle img{position:absolute;left:56%;top:56%;height:78%;width:auto;max-width:none;translate:-50% -50%}
+.sil-zoom{position:absolute;left:57%;top:58%;width:min(64vw,calc(100svh * 1.15));translate:-50% -50%;transform-origin:27% 46%}
+.sil-zoom img{width:100%}
+.sil-layer.l-int img{width:100%;height:100%;object-fit:cover}
+.sil-layer.l-int::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(0,0,0,.6) 100%)}
+.sil-cap{position:absolute;left:var(--pad-x);top:calc(var(--sub-h) + 96px);width:min(460px,34vw);display:flex;flex-direction:column;gap:24px;z-index:2;visibility:hidden}
+.sil-cap .body{color:var(--g800);max-width:419px}
+.sil-cap.dark{top:auto;bottom:72px;color:#fff}
+.sil-cap.dark .body{color:rgba(255,255,255,.9)}
+.sil-count{position:absolute;right:var(--pad-x);bottom:40px;z-index:2;display:flex;gap:6px}
+.sil-count i{width:24px;height:2px;background:rgba(5,5,5,.18);transition:background .4s}
+.sil-count i.on{background:var(--night)}
+.sil.is-dark .sil-count i{background:rgba(255,255,255,.35)}
+.sil.is-dark .sil-count i.on{background:#fff}
+
+/* experience: left column stays, right column images change on scroll */
+.qc{position:relative;background:var(--cream);display:grid;grid-template-columns:minmax(260px,29%) minmax(0,1160px);justify-content:space-between;
+  padding:120px 120px 160px var(--pad-x)}
+.qc-intro{display:flex;flex-direction:column;gap:32px;padding-right:72px}
+.qc-intro .h3{max-width:400px}
+.qc-intro .body{max-width:480px}
+.qc-stage{position:relative;display:flex;flex-direction:column;gap:150px}
+.qc-item{display:flex;align-items:center;gap:48px}
+.qc-img{width:min(552px,40vw);aspect-ratio:552/760;overflow:hidden;flex:none;background:#e9e4da}
+.qc-img img{width:100%;height:100%;object-fit:cover}
+.qc-txt{width:400px;max-width:100%;display:flex;flex-direction:column;gap:24px}
+.qc-txt .lbl-s{color:var(--g600)}
+.qc-txt .h4{margin-top:-12px}
+.qc-dots{display:none}
+/* pinned mode (desktop): items stack in one place */
+.qc.pinned{height:100svh;min-height:640px;padding-top:calc(var(--sub-h) + 64px);padding-bottom:64px;align-items:start}
+.qc.pinned .qc-stage{height:100%;gap:0}
+.qc.pinned .qc-item{position:absolute;inset:0;align-items:center}
+.qc.pinned .qc-img{height:100%;width:auto;max-width:552px}
+.qc.pinned .qc-dots{display:flex;flex-direction:column;gap:8px;position:absolute;left:var(--pad-x);bottom:64px}
+.qc-dots i{width:2px;height:24px;background:rgba(5,5,5,.15);transition:background .4s}
+.qc-dots i.on{background:var(--night)}
+
+/* gallery carousel */
+.gal{padding:112px var(--pad-x)}
+.gal-track{display:flex;height:min(700px,36.5vw);overflow:hidden}
+.gs{position:relative;height:100%;overflow:hidden;flex:none}
+.gs img{position:absolute;top:0;left:0;height:100%;object-fit:cover}
+.gal-ctrl{display:flex;align-items:center;justify-content:flex-end;gap:24px;margin-top:36px}
+.gal-btns{display:flex;gap:8px}
+.ibtn{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;transition:background .3s}
+.ibtn:hover{background:rgba(5,5,5,.06)}
+.ibtn svg{width:16px;height:16px}
+.slider{position:relative;width:253px;height:2px;background:rgba(5,5,5,.12)}
+.slider i{position:absolute;top:0;bottom:0;left:0;background:var(--night)}
+
+/* quote */
+.quote{padding:224px 12.5%;display:flex;flex-direction:column;align-items:center;gap:40px;text-align:center;background:var(--cream)}
+.quote .mark{width:14px}
+.quote blockquote{font-family:var(--serif);font-style:italic;font-size:clamp(28px,2.1vw,40px);line-height:1.2;letter-spacing:-.01em;max-width:1176px}
+.quote .who{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:20px}
+.quote .who span:last-child{color:var(--g600)}
+
+/* tailored (story carousel) */
+.story{background:#fff;padding:164px var(--pad-x)}
+.story-in{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.st-left{position:relative;aspect-ratio:1;overflow:hidden;background:#eee}
+.st-left img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st-right{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:48px}
+.st-small{position:relative;width:min(480px,100%);aspect-ratio:480/340;overflow:hidden;background:#eee}
+.st-small img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st-text{position:relative;width:min(480px,100%);text-align:center;display:grid}
+.st-text > div{grid-area:1/1;display:flex;flex-direction:column;gap:24px;visibility:hidden}
+.st-text .serif{font-size:24px;line-height:28px;margin-bottom:-16px}
+.st-ctrl{display:flex;align-items:center;gap:8px}
+.st-ctrl .serif{font-size:16px;letter-spacing:.16em;min-width:48px;text-align:center}
+
+/* sanctuary film: grows to full bleed as it arrives */
+.line{padding:200px var(--pad-x) 120px;text-align:center;background:#fff}
+.line p{font-family:var(--serif);font-style:italic;font-size:clamp(28px,2.1vw,40px);line-height:1.2}
+.fl{position:relative;height:100svh;min-height:560px;background:#fff;overflow:hidden}
+.fl-media{position:absolute;inset:0;overflow:hidden;clip-path:inset(18% 32% 18% 32%)}
+.fl-media img{width:100%;height:100%;object-fit:cover}
+.fl .circ{position:absolute;left:50%;bottom:30px;translate:-50% 0;z-index:2}
+
+/* touch the interior */
+.touch{display:grid;grid-template-columns:1fr 1fr;background:#fff;padding-top:164px}
+.touch .body{padding:164px var(--pad-x) 64px;max-width:calc(560px + var(--pad-x) * 2)}
+.seat{position:relative;aspect-ratio:1;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}
+.seat.drag{cursor:grabbing}
+.seat img{position:absolute;left:-15%;top:-15%;width:130%;height:130%;object-fit:cover;pointer-events:none}
+.seat::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,5,.08) 1%,rgba(5,5,5,.32) 50%,rgba(5,5,5,.72) 99%)}
+.hint{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;color:#f3f3f3;font-size:14px;pointer-events:none}
+.pulse{position:relative;width:152px;height:152px}
+.pulse i{position:absolute;inset:0;margin:auto;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
+.pulse i:nth-child(1){width:152px;height:152px;opacity:.35}
+.pulse i:nth-child(2){width:104px;height:104px;opacity:.6}
+.pulse i:nth-child(3){width:56px;height:56px}
+.pulse b{position:absolute;inset:0;margin:auto;width:12px;height:12px;border-radius:50%;background:#fff}
+.seat-cap{position:absolute;left:32px;bottom:32px;z-index:2;color:#fff;display:flex;flex-direction:column;gap:8px;width:354px}
+
+/* cabin switcher */
+.cabin{background:#fff;padding:64px var(--pad-x) 164px;display:flex;flex-direction:column;align-items:center;gap:32px}
+.cab-media{position:relative;width:100%;aspect-ratio:1792/650;overflow:hidden;background:#eee}
+.cab-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.seg{display:flex;padding:1px;background:var(--n50);margin-top:16px;position:relative}
+.seg button{position:relative;z-index:1;width:180px;height:40px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:color .35s}
+.seg button[aria-pressed="true"]{color:#fff}
+.seg .pill{position:absolute;top:1px;bottom:1px;left:1px;width:180px;background:var(--night)}
+.cab-text{display:grid;text-align:center;margin-top:16px}
+.cab-text > div{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:32px}
+.cab-text .h3{max-width:900px}
+.cab-text .body{max-width:722px;color:#505050}
+
+/* create your own */
+.cfg{padding:164px var(--pad-x);background:var(--cream)}
+.cfg-head{display:flex;flex-direction:column;gap:24px;margin-bottom:48px}
+.cfg-head .body{color:var(--g800)}
+.tabs{display:flex;gap:40px;position:relative;margin-bottom:24px}
+.tabs button{padding-bottom:12px;color:var(--g600);transition:color .3s}
+.tabs button[aria-selected="true"]{color:var(--night)}
+.tabs .ind{position:absolute;left:0;bottom:0;height:2px;background:var(--night)}
+.cfg-gal{display:grid;grid-template-columns:1187fr 581fr;gap:24px;aspect-ratio:1792/672}
+.cfg-gal > div{position:relative;overflow:hidden;background:#e9e4da}
+.cfg-side{display:grid;grid-template-rows:1fr 1fr;gap:24px;background:none!important}
+.cfg-side > div{position:relative;overflow:hidden;background:#e9e4da}
+.cfg-gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cfg-bar{display:flex;align-items:center;justify-content:space-between;margin-top:24px;gap:24px}
+.sws{display:flex;align-items:center;gap:24px}
+.sw-row{display:flex;gap:12px}
+.sw{width:48px;height:48px;border-radius:50%;position:relative;display:grid;place-items:center}
+.sw i{width:36px;height:36px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--night);transform:scale(.7);opacity:0;transition:transform .45s var(--ease),opacity .3s}
+.sw[aria-pressed="true"]::after{transform:scale(1);opacity:1}
+.sw-name{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:20px;min-width:200px}
+.sw-name span:last-child{color:var(--g600)}
+
+/* editorial */
+.edit{padding:164px 66px;background:var(--cream)}
+.ed-top{display:grid;grid-template-columns:533fr 884fr;gap:clamp(48px,19.5vw,375px)}
+.ed-top .h3{max-width:533px}
+.ed-blocks{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ed-block{display:flex;flex-direction:column;gap:40px}
+.ed-block .img{aspect-ratio:430/563;overflow:hidden}
+.ed-block img,.ed-big img{width:100%;height:100%;object-fit:cover}
+.ed-block .txt{display:flex;flex-direction:column;gap:24px}
+.ed-block .body,.ed-body .body{color:var(--g700)}
+.ed-bottom{display:flex;align-items:flex-end;gap:clamp(48px,9vw,175px);margin-top:-165px}
+.ed-big{position:relative;width:min(733px,38vw);aspect-ratio:733/971;overflow:hidden;flex:none}
+.ed-big .circ{position:absolute;left:50%;bottom:30px;translate:-50% 0}
+.ed-body{width:400px;display:flex;flex-direction:column;gap:32px}
+.ed-body > div{display:flex;flex-direction:column;gap:24px}
+
+/* finance */
+.fin{padding:164px var(--pad-x);background:var(--cream)}
+.fin-img{height:min(720px,37.5vw);overflow:hidden;margin-bottom:calc(min(720px,37.5vw) * -.5)}
+.fin-img img{width:100%;height:100%;object-fit:cover;object-position:50% 80%}
+.fin-row{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:48px;padding-bottom:48px}
+.fin-left{width:728px;max-width:100%;display:flex;flex-direction:column;gap:32px}
+.fin-left .lead{font-size:20px;line-height:24px;color:var(--g600)}
+.fin-left .lbl{color:var(--g600)}
+.fin-links{display:flex;gap:32px;flex-wrap:wrap}
+.fin-card{width:581px;flex:none;background:#fff;padding:48px;display:flex;flex-direction:column}
+.fin-card .lbl-s{color:var(--g600)}
+.fin-card .h5{margin:8px 0 24px}
+.fin-pm{display:flex;align-items:baseline;gap:8px}
+.fin-pm b{font-size:32px;line-height:40px;font-weight:400}
+.fin-pm span{color:var(--g700)}
+.fin-tbl{border-top:1px solid var(--night);margin:24px 0 32px}
+.fin-tbl div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.fin-tbl dt{font-size:14px;line-height:20px;color:var(--g600)}
+.fin-tbl dd{font-size:16px;line-height:24px}
+.fin-card .btn{width:100%;font-size:12px}
+.small-print{font-size:12px;line-height:16px;color:var(--g600)}
+
+/* explore further */
+.xf{padding:120px 0 120px var(--pad-x);background:var(--cream)}
+.xf-head{display:flex;align-items:center;justify-content:space-between;padding-right:var(--pad-x);margin-bottom:48px}
+.xf-btns{display:flex;gap:12px}
+.sqbtn{width:56px;height:56px;border:1px solid var(--night);display:grid;place-items:center;transition:background .3s,color .3s}
+.sqbtn:hover{background:var(--night);color:#fff}
+.sqbtn svg{width:24px;height:24px}
+.sqbtn:disabled{opacity:.3;pointer-events:none}
+.rail{display:flex;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-right:var(--pad-x);scroll-padding-left:0}
+.rail::-webkit-scrollbar{display:none}
+.xcard{flex:0 0 424px;scroll-snap-align:start;display:flex;flex-direction:column;gap:32px}
+.xcard .img{aspect-ratio:424/542;overflow:hidden}
+.xcard .img img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.xcard:hover .img img{transform:scale(1.04)}
+.xcard .txt{display:flex;flex-direction:column;gap:12px;min-height:130px}
+
+/* footer */
+.ftr{background:#fff;padding:164px var(--pad-x) 120px}
+.ftr-mark img{width:290px}
+.ftr-top{display:flex;justify-content:space-between;gap:48px;padding-top:152px}
+.ftr-cols{display:flex;gap:96px}
+.ftr-cols h4{font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--g600);margin-bottom:16px}
+.ftr-cols a{display:block;font-size:14px;line-height:1.9}
+.news{width:480px;display:flex;flex-direction:column;gap:8px}
+.news p{font-size:14px;line-height:20px;color:var(--g700)}
+.field{display:flex;align-items:center;gap:16px;height:56px;border-bottom:1px solid var(--line);margin-top:24px}
+.field input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--night);outline:none}
+.field input:focus{outline:none}
+.field:focus-within{border-bottom:2px solid var(--night)}
+.news small{font-size:12px;color:var(--g700);margin-top:8px}
+.ftr-legal{display:flex;justify-content:space-between;margin-top:104px;padding-top:48px;border-top:1px solid var(--line);font-size:14px;color:var(--g600)}
+.ftr-legal nav{display:flex;gap:24px}
+
+/* ------------------------------------------------------------------
+   Mobile
+------------------------------------------------------------------- */
+.m-only{display:none}
+@media (max-width:899px){
+  :root{--hdr-h:64px;--sub-h:64px;--pad-x:20px}
+  .d-only{display:none!important}
+  .m-only{display:block}
+  .logo img{width:150px}
+  .menu-label{display:none}
+  .nav{left:0;right:0;width:auto!important;clip-path:none}
+  .m-screen{position:absolute;inset:0;overflow-y:auto;padding:24px 20px 40px;display:flex;flex-direction:column;background:#fff}
+  .m-l2{visibility:hidden}
+  .m-list{display:flex;flex-direction:column;gap:24px}
+  .m-item{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+  .m-item .chev{width:14px;height:14px}
+  .m-l1 .btn{margin-top:40px;align-self:flex-start}
+  .m-l1 .util{margin-top:auto;padding-top:48px}
+  .m-back{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--g600);margin-bottom:28px;align-self:flex-start}
+  .m-back svg{width:14px;height:14px}
+  .m-models{display:flex;flex-direction:column;gap:16px}
+  .m-models a{display:flex;align-items:center;gap:16px;font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+  .m-models img{width:44%;aspect-ratio:240/139;object-fit:cover}
+  .m-sec{margin-top:40px;display:flex;flex-direction:column;gap:20px}
+  .m-sec a{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+
+  .h3{font-size:24px}
+  .rh-intro{top:36%}
+  .rh-intro .serif{font-size:18px}
+  .rh-media{clip-path:inset(80% 8% 0 8%)}
+  .rh-ui{bottom:28px;flex-wrap:wrap;gap:16px}
+  .rh-ui h2{width:100%;font-size:24px}
+  .chap{width:auto;flex:1;font-size:10px}
+  .subnav{gap:12px}
+  .sub-links{display:none}
+  .np-btn{font-size:12px}
+  .np-panel{width:100vw}
+  .enq-btn{padding:0 14px;font-size:12px;height:40px}
+  .specs-sec{padding:96px var(--pad-x)}
+  .stats{grid-template-columns:1fr 1fr;gap:32px 16px}
+  .ev-row{flex-direction:column;align-items:flex-start}
+  .sil-cap{top:calc(var(--sub-h) + 32px);width:auto;right:var(--pad-x)}
+  .sil-cap.dark{bottom:48px}
+  .sil-layer.l-angle img{height:auto;width:92%;top:62%;left:50%}
+  .sil-zoom{width:120vw;left:50%;top:64%}
+  .sil-layer.l-top img{object-fit:contain;object-position:50% 70%;transform:scale(1.6);transform-origin:50% 70%}
+  .qc{grid-template-columns:1fr;padding:96px var(--pad-x);gap:48px}
+  .qc-intro{padding:0}
+  .qc-stage{gap:64px}
+  .qc-item{flex-direction:column;align-items:flex-start;gap:24px}
+  .qc-img{width:100%}
+  .gal{padding:72px var(--pad-x)}
+  .gal-track{height:64vw}
+  .quote{padding:120px var(--pad-x)}
+  .story{padding:96px var(--pad-x)}
+  .story-in{grid-template-columns:1fr}
+  .st-right{padding:40px 0 0;gap:28px}
+  .st-small{display:none}
+  .line{padding:120px var(--pad-x) 72px}
+  .fl{height:80svh}
+  .touch{grid-template-columns:1fr;padding-top:0}
+  .touch .body{padding:96px var(--pad-x) 48px}
+  .seat-cap{left:20px;bottom:20px;width:auto;right:20px}
+  .cabin{padding:48px var(--pad-x) 96px}
+  .cab-media{aspect-ratio:4/3}
+  .seg button,.seg .pill{width:150px}
+  .cfg{padding:96px var(--pad-x)}
+  .tabs{gap:24px;overflow-x:auto;scrollbar-width:none}
+  .cfg-gal{grid-template-columns:1fr;aspect-ratio:auto}
+  .cfg-gal > div:first-child{aspect-ratio:16/10}
+  .cfg-side{grid-template-rows:none;grid-template-columns:1fr 1fr;gap:12px}
+  .cfg-side > div{aspect-ratio:16/10}
+  .cfg-bar{flex-direction:column;align-items:flex-start}
+  .sw{width:40px;height:40px}
+  .sw i{width:30px;height:30px}
+  .edit{padding:96px var(--pad-x)}
+  .ed-top{grid-template-columns:1fr;gap:40px}
+  .ed-blocks{grid-template-columns:1fr}
+  .ed-bottom{flex-direction:column;align-items:flex-start;margin-top:64px;gap:32px}
+  .ed-big{width:100%}
+  .ed-body{width:100%}
+  .fin{padding:96px var(--pad-x)}
+  .fin-img{height:56vw;margin-bottom:32px}
+  .fin-row{flex-direction:column;align-items:stretch}
+  .fin-card{width:100%;padding:28px}
+  .xf{padding:96px 0 96px var(--pad-x)}
+  .xcard{flex-basis:80vw}
+  .ftr{padding:96px var(--pad-x)}
+  .ftr-mark img{width:220px}
+  .ftr-top{flex-direction:column;padding-top:64px}
+  .ftr-cols{display:grid;grid-template-columns:1fr 1fr;gap:40px 16px}
+  .news{width:100%}
+  .ftr-legal{flex-direction:column;gap:16px;margin-top:64px}
+}
+
+/* Mock-up annotation + nameplate switcher (shared with index.html) */
+.note{position:fixed;right:16px;bottom:16px;z-index:40;max-width:320px;background:rgba(20,22,24,.86);color:#fff;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;line-height:1.5;padding:12px 28px 14px 14px;border-radius:6px;font-family:var(--sans)}
+.note b{font-weight:700}
+.note a{text-decoration:underline}
+.note > button{position:absolute;top:6px;right:8px;color:#fff;opacity:.6;font-size:14px}
+.np-switch{display:flex;gap:2px;padding:3px;margin:8px 0 10px;border-radius:999px;background:rgba(255,255,255,.12);width:max-content}
+.np-switch a{padding:6px 14px;border-radius:999px;text-decoration:none!important;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.72);transition:background .3s,color .3s}
+.np-switch a:hover{color:#fff}
+.np-switch a[aria-current="page"]{background:#fff;color:#141618}
+@media (max-width:899px){.note{left:16px;right:16px;max-width:none}}
+@media (prefers-reduced-motion: reduce){.hdr,.subnav,.btn::before,.t-item::after,.u-link,.link{transition:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8.8" cy="8.8" r="6"/><path d="m13.2 13.2 4.3 4.3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="10" cy="6.5" r="3.5"/><path d="M3.5 18c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m6 3.5 4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3.5 6 8 10.5 12.5 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10 3.5 5.5 8l4.5 4.5"/></symbol>
+  <symbol id="i-arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 8h11.5M9.5 4l4 4-4 4"/></symbol>
+  <symbol id="i-arr-l" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M14 8H2.5M6.5 4l-4 4 4 4"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2" height="10"/><rect x="10" y="3" width="2" height="10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.5v11l9-5.5z"/></symbol>
+  <symbol id="i-ev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="M9.5 2.5 8.5 6.5h4L6 13.5l1.55-4.06H3.5z"/></symbol>
+  <symbol id="i-build" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4h7M12 4h2M2 12h2M7 12h7M9 2.5v3M5 10.5v3"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.6"/><path d="M8 2v4.4M3.2 10.6l3.4-1.8M12.8 10.6 9.4 8.8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z"/><circle cx="8" cy="6" r="1.8"/></symbol>
+</svg>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- Header -->
+<header class="hdr" id="hdr">
+  <div class="hdr-side">
+    <button class="menu-btn lbl" id="menuBtn" aria-expanded="false" aria-controls="nav">
+      <span class="burger" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-label" id="menuLabel"><span>Menu</span></span>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Toggle navigation</span>
+    </button>
+  </div>
+  <a class="logo" href="#" aria-label="Range Rover home"><img src="assets/rr/rr-wordmark.svg" alt="Range Rover"></a>
+  <div class="hdr-side r">
+    <button class="icon-btn" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+    <button class="icon-btn" aria-label="My account"><svg><use href="#i-user"/></svg></button>
+  </div>
+</header>
+
+<!-- Navigation -->
+<nav class="nav" id="nav" aria-label="Main">
+  <!-- ===== Desktop ===== -->
+  <div class="col l1 d-only" id="l1">
+    <ul class="t-list" id="l1List">
+      <li><button class="t-item has-chev" data-panel="models">Models<svg class="chev"><use href="#i-chev"/></svg></button></li>
+      <li><a class="t-item" href="#">Explore</a></li>
+      <li><a class="t-item" href="#">Ownership</a></li>
+      <li><button class="t-item has-chev" data-panel="purchase">Purchase<svg class="chev"><use href="#i-chev"/></svg></button></li>
+    </ul>
+    <div class="l1-foot">
+      <a class="btn solid" href="#"><span>Book a test drive</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+      <div class="util">
+        <a class="u-link" href="#">Saved Builds<sup>(1)</sup></a>
+        <a class="u-link" href="#">Find a Retailer</a>
+        <a class="u-link" href="#">Contact and Support</a>
+        <a class="u-link" href="#">Keep me informed</a>
+      </div>
+    </div>
+  </div>
+  <div class="divider d-only" id="divider"></div>
+
+  <div class="col l2 d-only" id="l2-models">
+    <div class="m-rows t-list" id="modelRows"></div>
+    <div class="sec-links t-list">
+      <a class="t-item" href="#" data-img="nav-bespoke.jpg">Bespoke</a>
+      <a class="t-item" href="#" data-img="nav-explore.jpg">Explore electric</a>
+      <a class="t-item" href="#" data-img="nav-ownership.jpg">Models and specifications</a>
+      <a class="t-item" href="#" data-img="model-rr-bg.jpg">Compare</a>
+    </div>
+  </div>
+
+  <div class="col l2 d-only" id="l2-purchase">
+    <div class="t-list">
+      <a class="t-item" href="#" data-img="nav-purchase.jpg">(Purchase) a Range Rover</a>
+      <a class="t-item" href="#" data-img="nav-ownership.jpg">Offers</a>
+      <a class="t-item" href="#" data-img="nav-finance.jpg">Finance your Range Rover</a>
+      <a class="t-item" href="#" data-img="finance.jpg">Finance calculator</a>
+      <a class="t-item" href="#" data-img="g4.jpg">Fleet and business</a>
+      <a class="t-item" href="#" data-img="nav-explore.jpg">Subscriptions</a>
+      <a class="t-item" href="#" data-img="cfg-s1.jpg">Accessories and merchandise</a>
+    </div>
+  </div>
+
+  <div class="l3 d-only" id="l3">
+    <!-- brand film (stand-in: slow crossfade of brand stills until the film is supplied) -->
+    <div class="bv" id="bv">
+      <img src="assets/rr/nav-models.jpg" alt="">
+      <img src="assets/rr/g1.jpg" alt="">
+      <img src="assets/rr/flower.jpg" alt="">
+      <img src="assets/rr/hero.jpg" alt="">
+      <div class="bv-ui">
+        <button class="circ" id="bvCtrl" aria-label="Pause film"><svg><use href="#i-pause"/></svg></button>
+        <span class="lbl-s">Range Rover · Brand film</span>
+        <span class="bv-bar"><i id="bvBar"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Mobile ===== -->
+  <div class="m-screen m-l1 m-only" id="mL1">
+    <ul class="m-list">
+      <li><button class="m-item" data-m-panel="models">Models<svg class="chev"><use href="#i-chev"/></svg></button></li>
+      <li><a class="m-item" href="#">Explore</a></li>
+      <li><a class="m-item" href="#">Ownership</a></li>
+      <li><button class="m-item" data-m-panel="purchase">Purchase<svg class="chev"><use href="#i-chev"/></svg></button></li>
+    </ul>
+    <a class="btn solid" href="#"><span>Book a test drive</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+    <div class="util">
+      <a class="u-link" href="#">Saved Builds<sup>(1)</sup></a>
+      <a class="u-link" href="#">Find a Retailer</a>
+      <a class="u-link" href="#">Contact and Support</a>
+      <a class="u-link" href="#">Keep me informed</a>
+    </div>
+  </div>
+  <div class="m-screen m-l2 m-only" id="mL2-models">
+    <button class="m-back" data-m-back><svg><use href="#i-back"/></svg>Menu</button>
+    <div class="m-models" id="mModels"></div>
+    <div class="m-sec"><a href="#">Bespoke</a><a href="#">Explore electric</a><a href="#">Models and specifications</a><a href="#">Compare</a></div>
+  </div>
+  <div class="m-screen m-l2 m-only" id="mL2-purchase">
+    <button class="m-back" data-m-back><svg><use href="#i-back"/></svg>Menu</button>
+    <ul class="m-list">
+      <li><a class="m-item" href="#">(Purchase) a Range Rover</a></li><li><a class="m-item" href="#">Offers</a></li>
+      <li><a class="m-item" href="#">Finance your Range Rover</a></li><li><a class="m-item" href="#">Finance calculator</a></li>
+      <li><a class="m-item" href="#">Fleet and business</a></li><li><a class="m-item" href="#">Subscriptions</a></li>
+      <li><a class="m-item" href="#">Accessories and merchandise</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ==================================================================
+     Range Rover Electric nameplate
+=================================================================== -->
+<main id="page">
+
+  <!-- Hero: the quote first, with a hint of the film below the fold -->
+  <section class="rh" id="hero" aria-label="Range Rover Electric">
+    <div class="rh-intro" id="rhIntro">
+      <p class="serif">Range Rover Electric</p>
+      <h1>The original luxury SUV.<br>All Range Rover. All electric.</h1>
+    </div>
+    <div class="rh-media" id="rhMedia">
+      <div class="rh-slide"><img src="assets/rr/hero.jpg" alt="Range Rover Electric parked among coastal pines"></div>
+      <div class="rh-slide"><img src="assets/rr/g4.jpg" alt="" loading="lazy"></div>
+      <div class="rh-slide"><img src="assets/rr/model-rr-bg.jpg" alt="" loading="lazy"></div>
+      <div class="rh-ui" id="rhUi">
+        <h2>Range Rover Electric</h2>
+        <button class="chap lbl-s"><span>Serenity</span><span class="bar"><i></i></span></button>
+        <button class="chap lbl-s"><span>Silhouette</span><span class="bar"><i></i></span></button>
+        <button class="chap lbl-s"><span>Sanctuary</span><span class="bar"><i></i></span></button>
+        <button class="circ" id="heroCtrl" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="jump-veil" id="jumpVeil" aria-hidden="true"></div>
+
+  <!-- Sticky anchor bar -->
+  <div class="subnav" id="subnav">
+    <div class="dd" id="npDD">
+      <button class="np-btn lbl" id="npBtn" aria-expanded="false" aria-controls="npPanel">Range Rover Electric<svg><use href="#i-down"/></svg></button>
+      <div class="dd-panel np-panel" id="npPanel">
+        <p class="np-head lbl-s">Range Rover nameplates</p>
+        <div class="np-list t-list">
+          <a href="#"><img src="assets/rr/thumb1.jpg" alt=""><span class="t-item">Range Rover</span></a>
+          <a href="#hero" aria-current="page"><img src="assets/rr/model-rr.jpg" alt=""><span class="t-item is-active">Range Rover Electric</span><span class="cur">Viewing</span></a>
+          <a href="#"><img src="assets/rr/thumb3.jpg" alt=""><span class="t-item">Range Rover Sport</span></a>
+          <a href="#"><img src="assets/rr/thumb2.jpg" alt=""><span class="t-item">Range Rover GT</span></a>
+        </div>
+      </div>
+    </div>
+    <nav class="sub-links lbl" id="subLinks" aria-label="On this page">
+      <a href="#highlights" class="on">Highlights</a>
+      <a href="#design">Design</a>
+      <a href="#experience">Experience</a>
+      <a href="#create">Create your own</a>
+      <a href="#finance">Finance</a>
+    </nav>
+    <div class="dd" id="enqDD">
+      <button class="btn enq-btn" id="enqBtn" aria-expanded="false" aria-controls="enqPanel"><span>Enquire</span><svg class="chev" style="width:16px;height:16px"><use href="#i-chev"/></svg></button>
+      <div class="dd-panel enq-panel" id="enqPanel">
+        <a class="btn solid" href="#"><span>Enquire now</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+        <a class="btn" href="#"><span>Build your own</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+        <a class="btn" href="#"><span>Get a finance quote</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+        <a class="btn" href="#"><span>Book a test drive</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+      </div>
+    </div>
+    <div class="sub-prog"><i id="subProg"></i></div>
+  </div>
+
+  <!-- Highlights -->
+  <section class="specs-sec" id="highlights" data-anchor>
+    <h2 class="h3" data-reveal>Range Rover Electric</h2>
+    <div class="stats" id="stats">
+      <div class="stat"><p class="lbl-s">Electric range (up to)</p><p class="stat-fig"><span class="num" data-to="372">0</span><span class="unit">miles (600km)<sup>†</sup></span></p></div>
+      <div class="stat"><p class="lbl-s">Home charging (from)</p><p class="stat-fig"><span class="num" data-to="7">0</span><span class="unit">hours<sup>§</sup></span></p></div>
+      <div class="stat"><p class="lbl-s">Public charging (from)</p><p class="stat-fig"><span class="num" data-to="22">0</span><span class="unit">minutes<sup>§</sup></span></p></div>
+      <div class="stat"><p class="lbl-s">CO<sub style="font-size:8px">2</sub> emissions</p><p class="stat-fig"><span class="num" data-to="0">0</span><span class="unit">g/km<sup>†</sup></span></p></div>
+    </div>
+    <div class="rule"></div>
+    <div class="ev-row" data-reveal>
+      <div>
+        <p class="ev-tag lbl-s"><svg><use href="#i-ev"/></svg>Electric</p>
+        <p class="body">A sophisticated battery propulsion system delivers a near-silent drive with customary power and capability.</p>
+        <small>EV550 electric propulsion detailed.</small>
+      </div>
+      <a class="link" href="#">View all specifications<span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+    </div>
+  </section>
+
+  <!-- Design: animates through the design slides as you scroll -->
+  <div data-anchor id="design">
+    <section class="sil" id="sil">
+      <div class="sil-layer l-top" data-s="0"><img src="assets/rr/sil-top.jpg" alt="Range Rover Electric from above"></div>
+      <div class="sil-layer l-angle" data-s="1"><img src="assets/rr/sil-angle.jpg" alt="Range Rover Electric from a raised three-quarter angle"></div>
+      <div class="sil-layer l-side" data-s="2,3"><div class="sil-zoom" id="silZoom"><img src="assets/rr/sil-side.webp" alt="Range Rover Electric in profile"></div></div>
+      <div class="sil-layer l-int" data-s="4"><img src="assets/rr/sil-int1.jpg" alt="Driver's view of the cabin" loading="lazy"></div>
+      <div class="sil-layer l-int" data-s="5"><img src="assets/rr/sil-int2.jpg" alt="Front seats seen from the open door" loading="lazy"></div>
+
+      <div class="sil-cap" data-s="0,1"><h2 class="h3">Sublime silhouette</h2><p class="body">Instantly recognisable from above. Clean, reductive lines, a continuous waistline, and our signature floating roofline define Range Rover Electric as a symbol of lasting desire.</p></div>
+      <div class="sil-cap" data-s="2"><h2 class="h3">Signature profile</h2><p class="body">Defined by purpose. The continuous waistline draws the eye along the vehicle’s profile, balancing modern elegance with timeless heritage.</p></div>
+      <div class="sil-cap" data-s="3"><h2 class="h3">Signature curve</h2><p class="body">Range Rover Electric features a completely flush signature side graphic that is seamlessly integrated into the surrounding minimalist body panels.</p></div>
+      <div class="sil-cap dark" data-s="4,5"><h2 class="h3">Commanding vision</h2><p class="body">A superior perspective on the world. The sweeping windscreen and raised Command Driving Position offer optimal visibility and unshakeable confidence.</p></div>
+      <div class="sil-count" id="silCount" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+  </div>
+
+  <!-- Experience: left column stays, right column images change as you scroll -->
+  <section class="qc" id="experience" data-anchor>
+    <div class="qc-intro">
+      <h2 class="h3">A quiet confidence</h2>
+      <p class="body">With pioneering innovation at your fingertips, explore places only a Range Rover could take you with confidence, composure and comfort.</p>
+    </div>
+    <div class="qc-stage" id="qcStage">
+      <div class="qc-item"><div class="qc-img"><img src="assets/rr/q1.jpg" alt="Passenger relaxing in the front seat" loading="lazy"></div>
+        <div class="qc-txt"><p class="lbl-s">01</p><h3 class="h4">Restorative calm</h3><p class="body">A peaceful retreat is created by the near-silent propulsion, advanced drivetrain isolation and acoustic laminated glass. Active Noise Cancellation<sup>‡</sup> technology establishes individual quiet zones for every occupant.</p></div></div>
+      <div class="qc-item"><div class="qc-img"><img src="assets/rr/q2.jpg" alt="Cabin with panoramic roof and centre console" loading="lazy"></div>
+        <div class="qc-txt"><p class="lbl-s">02</p><h3 class="h4">A breath of fresh air</h3><p class="body">Cabin Air Purification Pro with PM2.5 filtration and nanoe™ X gently purifies the air, while the Ambient Fragrance Diffuser gently scents the cabin to set the mood.</p></div></div>
+      <div class="qc-item"><div class="qc-img"><img src="assets/rr/q3.jpg" alt="Loading luggage through the split tailgate" loading="lazy" style="object-position:62% 50%"></div>
+        <div class="qc-txt"><p class="lbl-s">03</p><h3 class="h4">Ample space</h3><p class="body">Designed for seamless loading, the expansive rear boot offers ample volume for four large travel bags or outdoor gear, while the signature split tailgate allows for effortless loading and unloading.</p></div></div>
+    </div>
+    <div class="qc-dots" id="qcDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="gal" aria-label="Gallery">
+    <div class="gal-track" id="galTrack">
+      <div class="gs"><img src="assets/rr/g1.jpg" alt="Range Rover Electric on a hilltop terrace" loading="lazy"></div>
+      <div class="gs"><img src="assets/rr/g2.jpg" alt="Range Rover Electric on a winding road" loading="lazy"></div>
+      <div class="gs"><img src="assets/rr/g3.jpg" alt="Range Rover Electric outside a modern house" loading="lazy"></div>
+      <div class="gs"><img src="assets/rr/g4.jpg" alt="Range Rover Electric in profile on a coastal road" loading="lazy"></div>
+      <div class="gs"><img src="assets/rr/g5.jpg" alt="Front light signature between stone columns" loading="lazy"></div>
+    </div>
+    <div class="gal-ctrl">
+      <div class="gal-btns"><button class="ibtn" id="galPrev" aria-label="Previous image"><svg><use href="#i-back"/></svg></button><button class="ibtn" id="galNext" aria-label="Next image"><svg><use href="#i-chev"/></svg></button></div>
+      <div class="slider"><i id="galThumb"></i></div>
+    </div>
+  </section>
+
+  <!-- Quote -->
+  <section class="quote">
+    <svg class="mark" viewBox="0 0 14 10" fill="currentColor" aria-hidden="true"><path d="M0 10V6.2C0 2.6 1.7.5 4.6 0l.5 1.1C3.3 1.7 2.5 3 2.4 4.8H5V10zm8.9 0V6.2C8.9 2.6 10.6.5 13.5 0l.5 1.1c-1.8.6-2.6 1.9-2.7 3.7H14V10z"/></svg>
+    <blockquote data-reveal>Range Rover Electric is the result of a decade of considered engineering and technological development, setting a new benchmark for the original luxury SUV.</blockquote>
+    <p class="who" data-reveal><span class="lbl">Martin Limpert</span><span>Managing Director, Range Rover</span></p>
+  </section>
+
+  <!-- Tailored (story carousel) -->
+  <section class="story">
+    <div class="story-in">
+      <div class="st-left" id="stLeft"><img src="assets/rr/p1-l.jpg" alt="Rear passenger using the centre touchscreen" loading="lazy"></div>
+      <div class="st-right">
+        <div class="st-small" id="stSmall"><img src="assets/rr/p1-s.jpg" alt="" loading="lazy"></div>
+        <div class="st-text" id="stText">
+          <div><p class="serif">Interior</p><h2 class="h3">Tailored conditions</h2><p class="body">With separate controls for the driver and three passengers, Four-zone Climate Control lets you set the temperature and intensity of airflow to personal preference.</p></div>
+          <div><p class="serif">Craft</p><h2 class="h3">Peerless artisanship</h2><p class="body">Hand-finished materials, from semi-aniline leather to open-pore veneers, are selected and set by eye for a cabin that rewards every touch.</p></div>
+          <div><p class="serif">Comfort</p><h2 class="h3">Executive class</h2><p class="body">Rear seats recline, massage and warm at the touch of a button, while the extended wheelbase gives passengers room to stretch out.</p></div>
+        </div>
+        <div class="st-ctrl"><button class="ibtn" id="stPrev" aria-label="Previous"><svg><use href="#i-back"/></svg></button><span class="serif" id="stNum">1 / 3</span><button class="ibtn" id="stNext" aria-label="Next"><svg><use href="#i-chev"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sanctuary film: opens up to full bleed as it arrives -->
+  <div class="line"><p data-reveal>A sanctuary for serene travel</p></div>
+  <section class="fl" id="fl" aria-label="Sanctuary film">
+    <div class="fl-media" id="flMedia"><img src="assets/rr/flower.jpg" alt="Cow parsley moving in a summer breeze" loading="lazy"></div>
+    <button class="circ" id="flCtrl" aria-label="Pause film"><svg><use href="#i-pause"/></svg></button>
+  </section>
+
+  <!-- Touch the interior -->
+  <section class="touch">
+    <p class="body" data-reveal>Engineered and manufactured in-house, the twin 260 kW motors provide 20% more torque than other motors of the same size. The sophisticated cooling system adjusts oil flow to optimise performance in different conditions.</p>
+    <div class="seat" id="seat" tabindex="0" aria-label="Seat detail. Drag, or use the arrow keys, to look around">
+      <img src="assets/rr/seat-light.jpg" alt="Quilted semi-aniline leather seat" loading="lazy">
+      <div class="hint" id="seatHint"><div class="pulse"><i></i><i></i><i></i><b></b></div><span>Click and drag</span></div>
+      <div class="seat-cap"><p class="lbl-s">02 — Touch the interior</p><p style="font-size:16px;line-height:24px">Feel it before you sit in it.</p></div>
+    </div>
+  </section>
+
+  <!-- Cabin switcher -->
+  <section class="cabin" id="cabin">
+    <div class="cab-media" id="cabMedia">
+      <img src="assets/rr/cabin-audio.jpg" alt="Exploded view of the headrest speaker" loading="lazy">
+      <img src="assets/rr/cabin-retreat.jpg" alt="Rear passenger relaxing with the seat reclined" loading="lazy" style="visibility:hidden">
+    </div>
+    <div class="seg" role="group" aria-label="Cabin mode"><span class="pill" id="segPill"></span><button aria-pressed="true">Private auditorium</button><button aria-pressed="false">Peaceful retreat</button></div>
+    <div class="cab-text" id="cabText">
+      <div><h2 class="h3">Private auditorium</h2><p class="body">The new Meridian Signature Sound System, with its 35 speakers and 1,600-watt digital amplifier, lets you feel your music like never before.</p></div>
+      <div style="visibility:hidden"><h2 class="h3">Peaceful retreat</h2><p class="body">Recline, set the lighting low and let Cabin Air Purification Pro and Active Noise Cancellation create a calm space of your own.</p></div>
+    </div>
+  </section>
+
+  <!-- Create your own -->
+  <section class="cfg" id="create" data-anchor>
+    <div class="cfg-head"><h2 class="h3">Create your own</h2><p class="body">Add the final touches before you start your journey.</p></div>
+    <div class="tabs lbl" role="tablist" id="cfgTabs">
+      <button role="tab" aria-selected="true">Exterior</button><button role="tab" aria-selected="false">Interior</button><button role="tab" aria-selected="false">Wheels</button><button role="tab" aria-selected="false">Accessories</button>
+      <span class="ind" id="cfgInd"></span>
+    </div>
+    <div class="cfg-gal" id="cfgGal">
+      <div><img src="assets/rr/cfg-main.jpg" alt="Range Rover Electric in Belgravia Green on a coastal road" loading="lazy"></div>
+      <div class="cfg-side"><div><img src="assets/rr/cfg-s1.jpg" alt="" loading="lazy"></div><div><img src="assets/rr/cfg-s2.jpg" alt="" loading="lazy"></div></div>
+    </div>
+    <div class="cfg-bar">
+      <div class="sws">
+        <div class="sw-row" id="swRow">
+          <button class="sw" style="--c:#cfd0cf" aria-pressed="false" data-name="Charente Grey" data-fin="Gloss finish · £1,100"><i></i></button>
+          <button class="sw" style="--c:#efeee8" aria-pressed="false" data-name="Ostuni Pearl White" data-fin="Premium metallic · £1,100"><i></i></button>
+          <button class="sw" style="--c:#1d1e20" aria-pressed="false" data-name="Santorini Black" data-fin="Gloss finish · Included"><i></i></button>
+          <button class="sw" style="--c:#5a6457" aria-pressed="true" data-name="Belgravia Green" data-fin="Gloss finish · Included"><i></i></button>
+          <button class="sw" style="--c:#8b7560" aria-pressed="false" data-name="Batumi Gold" data-fin="Satin finish · £2,500"><i></i></button>
+          <button class="sw" style="--c:#273650" aria-pressed="false" data-name="Portofino Blue" data-fin="Premium metallic · £1,100"><i></i></button>
+        </div>
+        <p class="sw-name" id="swName"><span class="lbl">Belgravia Green</span><span>Gloss finish · Included</span></p>
+      </div>
+      <a class="btn solid" href="#"><span>Build your own</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+    </div>
+  </section>
+
+  <!-- Related campaign -->
+  <section class="edit">
+    <div class="ed-top">
+      <h2 class="h3" data-reveal>In bloom: Range Rover at the Chelsea Flower Show</h2>
+      <div class="ed-blocks">
+        <div class="ed-block" data-reveal><div class="img"><img src="assets/rr/bloom1.jpg" alt="Range Rover grille among the planting" loading="lazy"></div>
+          <div class="txt"><h3 class="h5">Power and serenity</h3><p class="body">Demonstrating its duality: fierce yet elegant, the Range Rover Electric became part of the garden’s narrative, highlighting reflective water features whilst overseeing delicate, pollinator-friendly planting.</p></div></div>
+        <div class="ed-block" data-reveal><div class="img"><img src="assets/rr/bloom2.jpg" alt="Reflecting pool in The Cloister garden" loading="lazy"></div>
+          <div class="txt"><h3 class="h5">Where craft met nature</h3><p class="body">A sanctuary where craft and nature shone in harmony, this space invited visitors to contemplate and move with intention — evoking the cocooned calm and refined luxury at the heart of the Range Rover experience.</p></div></div>
+      </div>
+    </div>
+    <div class="ed-bottom">
+      <div class="ed-big" data-reveal><img src="assets/rr/cloister.jpg" alt="Visitor among the flowers at The Cloister" loading="lazy" id="clImg"><button class="circ" id="clCtrl" aria-label="Pause film"><svg><use href="#i-pause"/></svg></button></div>
+      <div class="ed-body" data-reveal><div><h3 class="h5">The Cloister</h3><p class="body">As headline sponsor of the RHS Chelsea Flower Show, Range Rover presented ‘The Cloister’. A calm sanctuary developed with award-winning garden designer Alexandra Noble, balancing architectural precision with flower-rich planting to introduce Range Rover Electric.</p></div>
+        <a class="link" href="#">See the show<span class="arr"><svg><use href="#i-arr"/></svg></span></a></div>
+    </div>
+  </section>
+
+  <!-- Finance -->
+  <section class="fin" id="finance" data-anchor>
+    <div class="fin-img" data-reveal><img src="assets/rr/finance.jpg" alt="Two friends laughing in the evening sun" loading="lazy"></div>
+    <div class="fin-row">
+      <div class="fin-left">
+        <div><p class="lbl">Offers and finance</p><h2 class="h3" style="margin-top:8px">Finance designed for you</h2></div>
+        <p class="lead">With your choice of tailored ownership and leasing options, your new Range Rover is closer than you think.</p>
+        <div class="fin-links"><a class="link s" href="#">Personal contract purchase<span class="arr"><svg><use href="#i-arr"/></svg></span></a><a class="link s" href="#">Personal contract hire<span class="arr"><svg><use href="#i-arr"/></svg></span></a><a class="link s" href="#">Business contract hire<span class="arr"><svg><use href="#i-arr"/></svg></span></a></div>
+      </div>
+      <div class="fin-card" data-reveal>
+        <p class="lbl-s">PCP representative example</p>
+        <h3 class="h5">Range Rover 27MY D300 SE</h3>
+        <p class="fin-pm"><b>£1,129</b><span>per month</span></p>
+        <dl class="fin-tbl">
+          <div><dt>Customer deposit</dt><dd>£23,991</dd></div>
+          <div><dt>48 monthly payments</dt><dd>£1,129</dd></div>
+          <div><dt>Optional final payment</dt><dd>£47,418</dd></div>
+          <div><dt>Total amount payable</dt><dd>£125,601</dd></div>
+          <div><dt>Duration · mileage</dt><dd>49 months · 10,000 mi</dd></div>
+          <div><dt>Representative APR</dt><dd>6.9%</dd></div>
+        </dl>
+        <a class="btn solid" href="#"><span>Get a personalised quote</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+      </div>
+    </div>
+    <p class="small-print">Representative Example relates to a Range Rover 27MY D300 SE. On the Road Price £107,530; Customer Deposit £23,991; Total Amount of Credit £83,539; 48 Monthly Payments £1,129; Optional Final Payment £47,418; Total Amount Payable £125,601; Interest Rate (Fixed) 6.69%; 49 months; 10,000 miles per annum. 6.9% APR Representative available on Range Rover models ordered between 1st July 2026 and 30th September 2026, and registered by 31st March 2027 at participating Retailers only. Black Horse Limited trading as Land Rover Financial Services, St William House, Tresillian Terrace, Cardiff CF10 5BH.</p>
+  </section>
+
+  <!-- Explore further -->
+  <section class="xf">
+    <div class="xf-head"><h2 class="h3">Explore further</h2><div class="xf-btns"><button class="sqbtn" id="xfPrev" aria-label="Previous"><svg><use href="#i-arr-l"/></svg></button><button class="sqbtn" id="xfNext" aria-label="Next"><svg><use href="#i-arr"/></svg></button></div></div>
+    <div class="rail" id="rail">
+      <a class="xcard" href="#"><div class="img"><img src="assets/rr/card1.jpg" alt="" loading="lazy"></div><div class="txt"><h3 class="h5">The benefits of ownership</h3><p class="body">Enjoy exclusive access to global modern luxury destinations, curated once-in-a-lifetime experiences, and preview drives reserved for Range Rover owners.</p></div><span class="link">Find out more<span class="arr"><svg><use href="#i-arr"/></svg></span></span></a>
+      <a class="xcard" href="#"><div class="img"><img src="assets/rr/card2.jpg" alt="" loading="lazy"></div><div class="txt"><h3 class="h5">The Bespoke Commission Book 2027</h3><p class="body">See how cutting-edge technology and delicate craftsmanship work together to shape the unique identity of each Range Rover.</p></div><span class="link">Find out more<span class="arr"><svg><use href="#i-arr"/></svg></span></span></a>
+      <a class="xcard" href="#"><div class="img"><img src="assets/rr/card3.jpg" alt="" loading="lazy"></div><div class="txt"><h3 class="h5">Pause briefly, travel further</h3><p class="body">Rapid charging meets extended electric range. Powered by a 118.5kWh double-stack battery, Range Rover Electric is engineered for long-distance travel.</p></div><span class="link">Find out more<span class="arr"><svg><use href="#i-arr"/></svg></span></span></a>
+      <a class="xcard" href="#"><div class="img"><img src="assets/rr/card4.jpg" alt="" loading="lazy"></div><div class="txt"><h3 class="h5">Your very own auditorium</h3><p class="body">A private concert experience for every seat. Introducing world-first SV Electrostatic technology, our most advanced sound system to date.</p></div><span class="link">Find out more<span class="arr"><svg><use href="#i-arr"/></svg></span></span></a>
+      <a class="xcard" href="#"><div class="img"><img src="assets/rr/quiet.jpg" alt="" loading="lazy" style="object-position:60% 50%"></div><div class="txt"><h3 class="h5">Find your quiet</h3><p class="body">Find your sanctuary even in the centre of town with next-generation Active Noise Cancellation.</p></div><span class="link">Find out more<span class="arr"><svg><use href="#i-arr"/></svg></span></span></a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="ftr">
+    <div class="ftr-mark"><img src="assets/rr/rr-wordmark.svg" alt="Range Rover"></div>
+    <div class="ftr-top">
+      <div class="ftr-cols">
+        <div><h4>THE COLLECTION</h4><a href="#">Silk</a><a href="#">Leather goods</a><a href="#">Travel</a><a href="#">Gifts</a></div>
+        <div><h4>SERVICES</h4><a href="#">Delivery</a><a href="#">Returns</a><a href="#">Engraving</a><a href="#">Care</a></div>
+        <div><h4>THE HOUSE</h4><a href="#">Bespoke by SV</a><a href="#">Range Rover House</a><a href="#">Stores</a></div>
+        <div><h4>COMPANY</h4><a href="#">About</a><a href="#">Sustainability</a><a href="#">Careers</a><a href="#">Press</a></div>
+      </div>
+      <form class="news" onsubmit="return false">
+        <h3 class="h5">Exclusive updates</h3>
+        <p>Receive priority updates on new Range Rover models, private events, and exclusive opportunities.</p>
+        <label class="field"><input type="email" placeholder="Email address" aria-label="Email address"><button class="link s" type="submit">Sign up<span class="arr"><svg><use href="#i-arr"/></svg></span></button></label>
+        <small>By subscribing you agree to our Privacy Policy.</small>
+      </form>
+    </div>
+    <div class="ftr-legal"><span>© 2026 Jaguar Land Rover Limited</span><nav aria-label="Legal"><a href="#">Privacy</a><a href="#">Cookies</a><a href="#">Legal</a></nav></div>
+  </footer>
+</main>
+
+<div class="note" id="note">
+  <button aria-label="Hide note" onclick="this.parentNode.remove()">×</button>
+  <b>Nameplate mock-ups</b>
+  <div class="np-switch" role="group" aria-label="Switch nameplate"><a href="index.html">Defender</a><a href="range-rover.html" aria-current="page">Range Rover</a></div>
+  The menu opens on Models. Point at a model to see its detail; the other options show their own brand image. The brand film is a stand-in until the film is supplied. Copy and prices are placeholders.
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+/* ==================================================================
+   Content (placeholder copy — swap for approved copy)
+================================================================== */
+const A = f => 'assets/rr/' + f;
+const MODELS = [
+  { id:'rr', name:'Range Rover', thumb:'thumb1.jpg', front:'model-rr.jpg', bg:'sil-int2.jpg', detail:'p1-s.jpg',
+    fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £xxx,xxx',
+    desc:'The original luxury SUV. Peerless refinement, effortless capability and a serene, modern interior.' },
+  { id:'gt', name:'Range Rover GT', thumb:'thumb2.jpg', front:'model-gt.jpg', bg:'p2-s.jpg', detail:'nav-explore.jpg',
+    fuel:'Electric', price:'From £xx,xxx',
+    desc:'Grand touring, reimagined. A lower, sleeker Range Rover built for long, unhurried journeys.' },
+  { id:'sport', name:'Range Rover Sport', thumb:'thumb3.jpg', front:'model-sport.jpg', bg:'sil-int1.jpg', detail:'model-sport-detail.jpg',
+    fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £xx,xxx',
+    desc:'Dynamic and assured. The most driver-focused Range Rover, with presence to match.' },
+];
+const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
+
+document.getElementById('modelRows').innerHTML = MODELS.map(m =>
+  `<a class="m-row" href="#" data-model="${m.id}"><span class="m-thumb"><img src="${A(m.thumb)}" alt=""></span><span class="t-item">${m.name}</span></a>`).join('');
+document.getElementById('mModels').innerHTML = MODELS.map(m =>
+  `<a href="#"><img src="${A(m.thumb)}" alt="">${m.name}</a>`).join('');
+// warm the cache so the third column swaps instantly
+MODELS.forEach(m => [m.front, m.bg, m.detail].forEach(f => { const i = new Image(); i.src = A(f); }));
+document.querySelectorAll('[data-img]').forEach(a => { const i = new Image(); i.src = A(a.dataset.img); });
+
+/* ==================================================================
+   Helpers
+================================================================== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) gsap.globalTimeline.timeScale(25);
+const mq = matchMedia('(max-width: 899px)');
+const isMobile = () => mq.matches;
+const EASE = 'expo.out';   // ≈ cubic-bezier(.16,1,.3,1), the curve Bentley's menu uses
+$$('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+
+/* gentle shift to the right on hover */
+function nudge(el, by=8){
+  el.addEventListener('mouseenter', () => gsap.to(el,{x:by,duration:.6,ease:'power3.out',overwrite:'auto'}));
+  el.addEventListener('mouseleave', () => gsap.to(el,{x:0,duration:.6,ease:'power3.out',overwrite:'auto'}));
+}
+$$('#l1List .t-item, .sec-links .t-item, #l2-purchase .t-item, .np-list a').forEach(el => nudge(el));
+
+/* arrow fly-out / fly-in */
+$$('.btn, .link, .ml-acts a').forEach(el => {
+  const svg = el.querySelector('.arr svg'); if (!svg) return;
+  el.addEventListener('mouseenter', () => gsap.timeline()
+    .to(svg,{x:16,duration:.25,ease:'power2.in'}).set(svg,{x:-16}).to(svg,{x:0,duration:.4,ease:'power3.out'}));
+});
+
+/* ==================================================================
+   Header: hide on scroll down, back on scroll up
+================================================================== */
+let hdrHidden = false, lastY = scrollY, hdrLock = false, open = false;
+function setHdr(hide){ if (hide === hdrHidden) return; hdrHidden = hide; document.body.classList.toggle('hdr-hidden', hide); }
+addEventListener('scroll', () => {
+  if (open) return;
+  if (hdrLock) { lastY = scrollY; return; }
+  const y = scrollY, dy = y - lastY;
+  if (Math.abs(dy) < 6) return;
+  setHdr(dy > 0 && y > 120);
+  lastY = y;
+}, {passive:true});
+
+/* ==================================================================
+   Navigation
+================================================================== */
+const nav = $('#nav'), scrim = $('#scrim'), menuBtn = $('#menuBtn'), bars = $$('.burger i'), mLabel = $('#menuLabel');
+const l3 = $('#l3');
+let level2 = null, l3Key = null, activeModel = null;
+const L1W = () => $('#l1').offsetWidth;
+const fullW = () => document.documentElement.clientWidth;
+
+function burgerTo(x){
+  gsap.to(bars[0],{y:x?3.5:0,rotate:x?45:0,duration:.5,ease:'power3.inOut'});
+  gsap.to(bars[1],{y:x?-3.5:0,rotate:x?-45:0,duration:.5,ease:'power3.inOut'});
+  // label rolls from Menu to Close
+  const old = mLabel.lastElementChild, nu = document.createElement('span');
+  nu.textContent = x ? 'Close' : 'Menu'; mLabel.appendChild(nu);
+  gsap.set(old,{position:'absolute',left:0,top:0});
+  gsap.fromTo(old,{yPercent:0},{yPercent:-100,duration:.45,ease:'power3.inOut',onComplete:() => old.remove()});
+  gsap.fromTo(nu,{yPercent:100},{yPercent:0,duration:.45,ease:'power3.inOut'});
+}
+
+/* brand film stand-in: stills crossfade with a slow push-in */
+const film = (() => {
+  const imgs = $$('#bv img'), bar = $('#bvBar'), ctrl = $('#bvCtrl');
+  let i = -1, tl = null, playing = false, userPaused = false;
+  function next(){
+    const prev = i; i = (i + 1) % imgs.length;
+    if (prev > -1) gsap.to(imgs[prev],{opacity:0,duration:1.2,ease:'power2.inOut'});
+    gsap.to(imgs[i],{opacity:1,duration:prev > -1 ? 1.2 : .01,ease:'power2.inOut'});
+    tl && tl.kill();
+    tl = gsap.timeline({onComplete:next})
+      .fromTo(imgs[i],{scale:1.12},{scale:1,duration:5.5,ease:'none'},0)
+      .fromTo(bar,{scaleX:0},{scaleX:1,duration:5.5,ease:'none'},0);
+  }
+  function play(){ if (userPaused) return; playing = true; tl ? tl.resume() : next(); }
+  function pause(){ playing = false; tl && tl.pause(); }
+  ctrl.addEventListener('click', () => {
+    userPaused = playing; playing ? pause() : (userPaused = false, play());
+    ctrl.innerHTML = `<svg><use href="#i-${userPaused ? 'play' : 'pause'}"/></svg>`;
+    ctrl.setAttribute('aria-label', userPaused ? 'Play film' : 'Pause film');
+  });
+  return { play, pause };
+})();
+
+/* third column: 'film' | {img} | {model} */
+function setL3(spec, first){
+  const key = spec === 'film' ? 'film' : spec.model ? 'm:' + spec.model : 'i:' + spec.img;
+  if (key === l3Key) return;
+  l3Key = key;
+  const layers = $$('.l3-layer', l3);
+  if (spec === 'film'){
+    film.play();
+    layers.forEach(L => gsap.to(L,{autoAlpha:0,duration:.6,ease:'power2.inOut',onComplete:() => L.remove()}));
+    return;
+  }
+  const L = document.createElement('div');
+  L.className = 'l3-layer';
+  if (spec.img){
+    L.innerHTML = `<img src="${A(spec.img)}" alt="">`;
+    l3.appendChild(L);
+    gsap.fromTo(L,{autoAlpha:0},{autoAlpha:1,duration:.55,ease:'power2.out',onComplete:() => { layers.forEach(o => o.remove()); film.pause(); }});
+    gsap.fromTo(L.firstElementChild,{scale:1.06},{scale:1,duration:1.2,ease:EASE});
+  } else {
+    const m = byId[spec.model];
+    L.classList.add('ml');
+    L.innerHTML = `
+      <div class="ml-bg"><img src="${A(m.bg)}" alt=""></div>
+      <div class="ml-front"><img src="${A(m.front)}" alt="${m.name}"></div>
+      <div class="ml-detail"><img src="${A(m.detail)}" alt=""></div>
+      <div class="ml-text">
+        <h3 class="ml-name">${m.name}</h3>
+        <p class="ml-fuel lbl-s">${m.fuel}</p>
+        <p class="ml-desc">${m.desc}</p>
+        <p class="ml-price">${m.price}</p>
+        <a class="btn solid" href="#"><span>Explore</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+        <div class="ml-acts">
+          <a href="#"><svg><use href="#i-build"/></svg>Build your own</a>
+          <a href="#"><svg><use href="#i-wheel"/></svg>Book a test drive</a>
+          <a href="#"><svg><use href="#i-pin"/></svg>Find a retailer</a>
+        </div>
+      </div>`;
+    l3.appendChild(L);
+    $$('a', L).forEach(a => a.addEventListener('click', e => e.preventDefault()));
+    // Bentley's model swap: the panel fades in while each image layer slides
+    // into place from its own offset (car from the left, backdrop and detail
+    // from the right), all on the same long ease-out
+    const d = first ? .15 : 0;
+    gsap.fromTo(L,{autoAlpha:0},{autoAlpha:1,duration:1,ease:EASE,delay:d,onComplete:() => { layers.forEach(o => o.remove()); film.pause(); }});
+    gsap.fromTo($('.ml-front', L),{x:-65},{x:0,duration:1,ease:EASE,delay:d});
+    gsap.fromTo($('.ml-bg', L),{x:40},{x:0,duration:1,ease:EASE,delay:d});
+    gsap.fromTo($('.ml-detail', L),{x:20},{x:0,duration:1,ease:EASE,delay:d});
+    gsap.fromTo($$('.ml-text > *', L),{y:12},{y:0,duration:1,ease:EASE,stagger:.04,delay:d});
+  }
+}
+
+function setModel(id){
+  if (activeModel === id) return;
+  activeModel = id;
+  $$('#modelRows .m-row').forEach(r => { const on = r.dataset.model === id; r.classList.toggle('is-active', on); r.querySelector('.t-item').classList.toggle('is-active', on); });
+  $('#modelRows').classList.toggle('has-active', !!id);
+  setL3({model:id});
+}
+function clearModel(){
+  activeModel = null;
+  $$('#modelRows .m-row').forEach(r => { r.classList.remove('is-active'); r.querySelector('.t-item').classList.remove('is-active'); });
+  $('#modelRows').classList.remove('has-active');
+}
+
+const DEFAULT_L3 = { models:'film', purchase:{img:'nav-purchase.jpg'} };
+
+function showL2(key, opening){
+  if (level2 === key) return;
+  const prev = level2; level2 = key;
+  $$('#l1List .t-item').forEach(b => b.classList.toggle('is-active', b.dataset.panel === key));
+  $('#l1List').classList.add('has-active');
+  const target = $('#l2-' + key);
+  if (prev) gsap.to('#l2-' + prev,{autoAlpha:0,x:-12,duration:.25,ease:'power2.in'});
+  gsap.to('#divider',{scaleY:1,duration:.7,ease:'expo.out',delay:opening ? .3 : 0});
+  gsap.set(target,{autoAlpha:1,x:0});
+  gsap.fromTo($$('.m-row, .t-list > .t-item, .sec-links .t-item', target),{x:-20,autoAlpha:0},
+    {x:0,autoAlpha:1,duration:.55,stagger:.04,ease:'power3.out',delay:opening ? .4 : (prev ? .08 : .05)});
+  // more than one column: the panel spans the full width
+  if (!opening) gsap.to(nav,{width:fullW(),duration:.8,ease:'expo.inOut'});
+  gsap.set(l3,{autoAlpha:1});
+  clearModel();
+  l3Key = null;
+  if (opening) gsap.fromTo(l3,{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:1.1,ease:'expo.inOut',delay:.15});
+  setL3(DEFAULT_L3[key]);
+}
+
+function hideL2(){
+  if (!level2) return;
+  const prev = level2; level2 = null; l3Key = null;
+  clearModel();
+  $$('#l1List .t-item').forEach(b => b.classList.remove('is-active'));
+  $('#l1List').classList.remove('has-active');
+  gsap.to('#l2-' + prev,{autoAlpha:0,duration:.3,ease:'power2.in'});
+  gsap.to('#divider',{scaleY:0,duration:.4,ease:'power2.in'});
+  gsap.to(nav,{width:L1W(),duration:.8,ease:'expo.inOut',onComplete:() => { if (!level2) { gsap.set(l3,{autoAlpha:0}); film.pause(); } }});
+}
+
+function openMenu(){
+  if (open) return; open = true;
+  setHdr(false);
+  closeDropdowns();
+  document.documentElement.classList.add('locked');
+  document.body.classList.add('menu-open');
+  menuBtn.setAttribute('aria-expanded','true');
+  burgerTo(true);
+  gsap.to(scrim,{autoAlpha:1,duration:.6,ease:'power2.out'});
+  gsap.set(nav,{visibility:'visible'});
+  if ($('#note')) gsap.to('#note',{autoAlpha:0,duration:.3});
+  if (isMobile()){
+    // Models open by default
+    gsap.set('#mL1',{xPercent:-25,autoAlpha:0}); gsap.set('.m-l2',{autoAlpha:0}); gsap.set('#mL2-models',{xPercent:0,autoAlpha:1});
+    gsap.fromTo(nav,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.75,ease:'expo.inOut'});
+    gsap.fromTo($$('#mL2-models .m-back, #mL2-models .m-models a, #mL2-models .m-sec a'),{y:20,autoAlpha:0},{y:0,autoAlpha:1,duration:.6,stagger:.04,ease:'power3.out',delay:.3});
+  } else {
+    gsap.set(nav,{width:fullW()});
+    gsap.fromTo(nav,{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.9,ease:'expo.inOut'});
+    gsap.fromTo($$('#l1List li'),{x:-24,autoAlpha:0},{x:0,autoAlpha:1,duration:.7,stagger:.06,ease:'power3.out',delay:.3});
+    gsap.fromTo($$('#l1 .btn, #l1 .u-link'),{y:16,autoAlpha:0},{y:0,autoAlpha:1,duration:.6,stagger:.04,ease:'power3.out',delay:.45});
+    showL2('models', true);   // Models open by default
+  }
+}
+
+function closeMenu(){
+  if (!open) return; open = false;
+  menuBtn.setAttribute('aria-expanded','false');
+  burgerTo(false);
+  gsap.to(scrim,{autoAlpha:0,duration:.7,ease:'power2.inOut'});
+  if ($('#note')) gsap.to('#note',{autoAlpha:1,duration:.4,delay:.5});
+  const done = () => { resetLevels(); gsap.set(nav,{visibility:'hidden'}); document.documentElement.classList.remove('locked'); document.body.classList.remove('menu-open'); };
+  gsap.to(nav,{clipPath: isMobile() ? 'inset(0 0 100% 0)' : 'inset(0 100% 0 0)',duration:.7,ease:'expo.inOut',onComplete:done});
+}
+
+function resetLevels(){
+  level2 = null; l3Key = null; clearModel(); film.pause();
+  $$('#l1List .t-item').forEach(b => b.classList.remove('is-active'));
+  $('#l1List').classList.remove('has-active');
+  $$('.l3-layer').forEach(L => L.remove());
+  gsap.set(['.l2', l3],{autoAlpha:0}); gsap.set('#divider',{scaleY:0});
+}
+
+menuBtn.addEventListener('click', () => open ? closeMenu() : openMenu());
+scrim.addEventListener('click', closeMenu);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+/* hover intent: tier 1 */
+let hoverT;
+$$('#l1List [data-panel]').forEach(b => {
+  b.addEventListener('click', () => showL2(b.dataset.panel));
+  b.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => showL2(b.dataset.panel), 120); });
+  b.addEventListener('mouseleave', () => clearTimeout(hoverT));
+});
+$$('#l1List .t-item:not([data-panel])').forEach(a => {
+  a.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(hideL2, 120); });
+  a.addEventListener('mouseleave', () => clearTimeout(hoverT));
+  a.addEventListener('focus', hideL2);
+});
+
+/* hover intent: tier 2 (only switch once the pointer settles on an item) */
+let l2T, l2Hover = null;
+function l2Target(el){
+  const row = el.closest('[data-model]'); if (row) return {model:row.dataset.model};
+  const a = el.closest('[data-img]'); if (a) return {img:a.dataset.img};
+  return null;
+}
+$$('.l2').forEach(col => {
+  col.addEventListener('mouseover', e => {
+    const t = l2Target(e.target); if (!t) return;
+    const k = JSON.stringify(t); if (k === l2Hover) return;
+    l2Hover = k; clearTimeout(l2T);
+    l2T = setTimeout(() => {
+      $$('.l2 [data-img]').forEach(a => a.classList.toggle('is-active', !!t.img && a.dataset.img === t.img && a.closest('.l2') === col));
+      if (t.model) setModel(t.model); else { clearModel(); setL3(t); }
+    }, 90);
+  });
+  col.addEventListener('mouseleave', () => { l2Hover = null; clearTimeout(l2T); });
+  col.addEventListener('focusin', e => { const t = l2Target(e.target); if (!t) return; t.model ? setModel(t.model) : (clearModel(), setL3(t)); });
+});
+
+/* mobile levels */
+$$('[data-m-panel]').forEach(b => b.addEventListener('click', () => {
+  const t = $('#mL2-' + b.dataset.mPanel);
+  gsap.to('#mL1',{xPercent:-25,autoAlpha:0,duration:.55,ease:'power3.inOut'});
+  gsap.fromTo(t,{xPercent:100,autoAlpha:1},{xPercent:0,duration:.6,ease:'expo.out'});
+  t.scrollTop = 0;
+}));
+$$('[data-m-back]').forEach(b => b.addEventListener('click', () => {
+  const t = b.closest('.m-l2');
+  gsap.to(t,{xPercent:100,duration:.5,ease:'power3.inOut',onComplete:() => gsap.set(t,{autoAlpha:0})});
+  gsap.fromTo('#mL1',{xPercent:-25,autoAlpha:0},{xPercent:0,autoAlpha:1,duration:.55,ease:'expo.out',delay:.05});
+  gsap.fromTo($$('#mL1 .m-list li, #mL1 .btn, #mL1 .u-link'),{y:16,autoAlpha:0},{y:0,autoAlpha:1,duration:.5,stagger:.04,ease:'power3.out',delay:.15});
+}));
+
+mq.addEventListener('change', () => {
+  open = false;
+  document.documentElement.classList.remove('locked');
+  document.body.classList.remove('menu-open');
+  menuBtn.setAttribute('aria-expanded','false');
+  gsap.set([nav,'.l2',l3,'#mL1','.m-l2','#divider',scrim,...bars],{clearProps:'all'});
+  mLabel.innerHTML = '<span>Menu</span>';
+  resetLevels();
+});
+
+/* ==================================================================
+   Page
+================================================================== */
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---- hero: the quote first; scrolling opens the film to full screen,
+        then the hero slides take over ---- */
+{
+  const media = $('#rhMedia'), intro = $('#rhIntro'), ui = $('#rhUi');
+  const slides = $$('.rh-slide'), chaps = $$('#rhUi .chap'), ctrl = $('#heroCtrl');
+  const start = () => isMobile() ? 'inset(80% 8% 0% 8%)' : 'inset(86% 11.25% 0% 11.25%)';
+  const tl = gsap.timeline({scrollTrigger:{trigger:'#hero',start:'top top',end:'+=110%',pin:true,scrub:.6,
+    onUpdate(s){ const on = s.progress > .92; if (on !== uiOn) showUi(on); }}});
+  tl.fromTo(media,{clipPath:start},{clipPath:'inset(0% 0% 0% 0%)',ease:'power2.inOut',duration:1},0)
+    .fromTo($$('img', media),{scale:1.18},{scale:1,ease:'power2.inOut',duration:1},0)
+    .to(intro,{yPercent:-60,autoAlpha:0,ease:'power1.in',duration:.55},0);
+  let uiOn = false;
+  function showUi(on){
+    uiOn = on;
+    gsap.to(ui,{autoAlpha:on ? 1 : 0,duration:.5,ease:'power2.out'});
+    if (on) gsap.fromTo($$('#rhUi > *'),{y:20},{y:0,duration:.8,stagger:.06,ease:'power3.out'});
+  }
+  // hero slides (stand-in for the film)
+  const DUR = 6; let cur = -1, bar, zoom, paused = false;
+  function go(i){
+    const prev = cur; cur = i;
+    chaps.forEach((c,j) => { c.classList.toggle('on', j === i); const b = $('i', c); gsap.killTweensOf(b); gsap.set(b,{scaleX: j < i ? 1 : 0}); });
+    if (prev > -1) gsap.to(slides[prev],{autoAlpha:0,duration:1.1,ease:'power2.inOut'});
+    gsap.to(slides[i],{autoAlpha:1,duration:prev > -1 ? 1.1 : 0,ease:'power2.inOut'});
+    zoom && zoom.kill();
+    zoom = gsap.fromTo(slides[i],{scale:1.06},{scale:1,duration:DUR + 1.2,ease:'none'});
+    bar = gsap.to($('i', chaps[i]),{scaleX:1,duration:DUR,ease:'none',onComplete:() => go((i + 1) % slides.length)});
+    if (paused){ bar.pause(); zoom.pause(); }
+  }
+  chaps.forEach((c,i) => c.addEventListener('click', () => go(i)));
+  ctrl.addEventListener('click', () => {
+    paused = !paused;
+    paused ? (bar.pause(), zoom.pause()) : (bar.resume(), zoom.resume());
+    ctrl.innerHTML = `<svg><use href="#i-${paused ? 'play' : 'pause'}"/></svg>`;
+    ctrl.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+  });
+  go(0);
+  gsap.from(intro.children,{y:30,autoAlpha:0,duration:1.1,stagger:.1,ease:'power3.out',delay:.15});
+  gsap.from(media,{yPercent:8,duration:1.4,ease:'expo.out',delay:.35});
+}
+
+/* ---- dropdowns in the anchor bar (nameplates, enquire) ---- */
+const dropdowns = [];
+function dropdown(dd, btn, panel){
+  const items = $$('a', panel);
+  let on = false, tl = null;
+  function dir(){
+    const r = btn.getBoundingClientRect(), need = panel.offsetHeight + 15;
+    dd.classList.toggle('up', innerHeight - r.bottom < need && r.top > innerHeight - r.bottom);
+  }
+  function set(v, instant){
+    if (tl) { tl.kill(); tl = null; }
+    if (v === on && !instant) return;
+    on = v; dd.classList.toggle('open', v); btn.setAttribute('aria-expanded', v);
+    if (v) { dropdowns.forEach(d => d !== api && d.set(false)); dir(); }
+    const up = dd.classList.contains('up'), shut = up ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
+    if (instant) { gsap.set(panel,{visibility:v ? 'visible' : 'hidden',clipPath:v ? 'inset(0% 0 0% 0)' : shut}); return; }
+    tl = v
+      ? gsap.timeline().set(panel,{visibility:'visible'})
+          .fromTo(panel,{clipPath:shut},{clipPath:'inset(0% 0 0% 0)',duration:.5,ease:'power3.inOut'})
+          .fromTo(items,{autoAlpha:0,y:up ? 10 : -10},{autoAlpha:1,y:0,duration:.45,stagger:.05,ease:'power3.out'},.12)
+      : gsap.timeline().to(items,{autoAlpha:0,duration:.18,ease:'power1.in'})
+          .to(panel,{clipPath:shut,duration:.4,ease:'power3.inOut'},.04).set(panel,{visibility:'hidden'});
+  }
+  btn.addEventListener('click', () => set(!on));
+  document.addEventListener('click', e => { if (on && !dd.contains(e.target)) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && on) { set(false); btn.focus(); } });
+  addEventListener('scroll', () => { if (!on) return; const was = dd.classList.contains('up'); dir(); if (was !== dd.classList.contains('up')) gsap.set(panel,{clipPath:'inset(0% 0 0% 0)'}); }, {passive:true});
+  items.forEach(a => a.addEventListener('click', () => set(false)));
+  const api = { set, get on(){ return on; } };
+  dropdowns.push(api);
+  return api;
+}
+dropdown($('#npDD'), $('#npBtn'), $('#npPanel'));
+dropdown($('#enqDD'), $('#enqBtn'), $('#enqPanel'));
+function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
+
+/* ---- anchor bar: active section, progress, quick-fade jumps ---- */
+{
+  const bar = $('#subnav'), links = $$('#subLinks a'), prog = $('#subProg');
+  const sections = links.map(a => $(a.getAttribute('href')));
+  const veil = $('#jumpVeil');
+  let jumpTl = null;
+  function jumpTo(to){
+    setHdr(true); hdrLock = true;
+    const land = () => {
+      scrollTo({top:to, behavior:'instant'});
+      ScrollTrigger.update();
+      requestAnimationFrame(() => requestAnimationFrame(() => { hdrLock = false; lastY = scrollY; }));
+    };
+    if (jumpTl) jumpTl.kill();
+    if (reduce) { land(); return; }
+    jumpTl = gsap.timeline().to(veil,{autoAlpha:1,duration:.28,ease:'power2.in'}).add(land).to(veil,{autoAlpha:0,duration:.5,ease:'power2.out'},'+=.08');
+  }
+  links.forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = $(a.getAttribute('href')); if (!t) return;
+    // pinned sections: land on their first state
+    const pinEl = t.matches('.qc') ? t : t.querySelector('.sil');
+    const st = pinEl && ScrollTrigger.getAll().find(s => s.pin === pinEl);
+    const y = st ? st.start + 2 : t.getBoundingClientRect().top + scrollY - bar.offsetHeight + 1;
+    jumpTo(y);
+  }));
+  $('#npPanel a[href="#hero"]').addEventListener('click', e => { e.preventDefault(); jumpTo(0); });
+  let activeI = -1;
+  function update(){
+    const max = document.documentElement.scrollHeight - innerHeight;
+    gsap.set(prog,{scaleX: max > 0 ? scrollY / max : 0});
+    const line = bar.getBoundingClientRect().bottom + 2;
+    let i = 0;
+    sections.forEach((s,j) => { if (s.getBoundingClientRect().top <= line) i = j; });
+    if (i !== activeI){ activeI = i; links.forEach((a,j) => a.classList.toggle('on', j === i)); }
+  }
+  addEventListener('scroll', update, {passive:true});
+  addEventListener('resize', update);
+  update();
+}
+
+/* ---- generic reveals ---- */
+gsap.utils.toArray('[data-reveal]').forEach(el => {
+  gsap.from(el,{y:40,autoAlpha:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+});
+
+/* ---- highlights: the numbers count up ---- */
+ScrollTrigger.create({
+  trigger:'#stats', start:'top 85%', once:true,
+  onEnter(){
+    $$('#stats .num').forEach((n,i) => {
+      const to = +n.dataset.to, o = {v:0};
+      gsap.to(o,{v:to,duration:1.8,delay:i * .12,ease:'power3.out',onUpdate(){ n.textContent = Math.round(o.v); }});
+    });
+    gsap.from('#stats .stat',{y:40,autoAlpha:0,duration:.9,stagger:.1,ease:'power3.out'});
+  }
+});
+
+/* ---- design: pinned; scroll steps through the design slides ---- */
+{
+  const sec = $('#sil'), layers = $$('.sil-layer', sec), caps = $$('.sil-cap', sec), dots = $$('#silCount i'), zoomEl = $('#silZoom');
+  const has = (el, i) => el.dataset.s.split(',').map(Number).includes(i);
+  const N = 6;
+  let cur = -1;
+  gsap.set(layers,{autoAlpha:0}); gsap.set(caps,{autoAlpha:0});
+  function goTo(i){
+    if (i === cur) return;
+    const prev = cur; cur = i;
+    const fwd = i > prev;
+    dots.forEach((d,j) => d.classList.toggle('on', j === i));
+    sec.classList.toggle('is-dark', i >= 4);
+    // images
+    const L = layers.find(l => has(l, i)), P = prev > -1 ? layers.find(l => has(l, prev)) : null;
+    if (L !== P){
+      if (P) gsap.to(P,{autoAlpha:0,duration:.8,ease:'power2.inOut',overwrite:true});
+      const img = L.querySelector('img');
+      gsap.to(L,{autoAlpha:1,duration:prev < 0 ? 0 : .9,ease:'power2.inOut',overwrite:true});
+      if (L.classList.contains('l-angle')) gsap.fromTo(img,{rotate:fwd ? -14 : 8,scale:.92},{rotate:0,scale:1,duration:1.4,ease:'power3.out'});
+      else if (L.classList.contains('l-side') && !(prev === 3 || i === 3)) gsap.fromTo(zoomEl,{xPercent:fwd ? 12 : -12},{xPercent:0,duration:1.4,ease:'power3.out'});
+      else if (!L.classList.contains('l-side')) gsap.fromTo(img,{scale:1.08},{scale:1,duration:1.4,ease:'power3.out'});
+    }
+    // the curve: the camera pushes in on the door's side graphic
+    gsap.to(zoomEl,{scale: i === 3 ? 3.2 : 1,duration: (prev === 2 && i === 3) || (prev === 3 && i === 2) ? 1.4 : 0,ease:'power3.inOut'});
+    // captions
+    const C = caps.find(c => has(c, i)), PC = prev > -1 ? caps.find(c => has(c, prev)) : null;
+    if (C !== PC){
+      if (PC) gsap.to(PC,{autoAlpha:0,y:fwd ? -24 : 24,duration:.4,ease:'power2.in',overwrite:true});
+      gsap.fromTo(C,{autoAlpha:0,y:fwd ? 32 : -32},{autoAlpha:1,y:0,duration:.8,ease:'power3.out',delay:PC ? .25 : 0,overwrite:true});
+    }
+  }
+  ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (N - .4),pin:true,
+    onUpdate:s => goTo(Math.min(N - 1, Math.floor(s.progress * N * .999)))});
+  goTo(0);
+}
+
+/* ---- experience: left column stays, right images change as you scroll ---- */
+ScrollTrigger.matchMedia({
+  '(min-width: 900px)'(){
+    const sec = $('#experience'), items = $$('.qc-item', sec), dots = $$('#qcDots i');
+    sec.classList.add('pinned');
+    const imgs = items.map(it => $('.qc-img', it)), txts = items.map(it => $('.qc-txt', it));
+    let cur = 0;
+    gsap.set(imgs.slice(1),{clipPath:'inset(100% 0% 0% 0%)'});
+    gsap.set(txts.slice(1),{autoAlpha:0});
+    function goTo(i){
+      if (i === cur) return;
+      const prev = cur; cur = i;
+      dots.forEach((d,j) => d.classList.toggle('on', j === i));
+      imgs.forEach((im,j) => {
+        if (j === 0) return;
+        const show = j <= i;
+        gsap.to(im,{clipPath: show ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',duration:1.1,ease:'power3.inOut',overwrite:true});
+        if (show && j === i) gsap.fromTo($('img', im),{scale:1.18},{scale:1,duration:1.4,ease:'power3.out'});
+      });
+      gsap.to(txts[prev],{autoAlpha:0,y:i > prev ? -24 : 24,duration:.4,ease:'power2.in',overwrite:true});
+      gsap.fromTo(txts[i],{autoAlpha:0,y:i > prev ? 32 : -32},{autoAlpha:1,y:0,duration:.8,ease:'power3.out',delay:.3,overwrite:true});
+    }
+    const st = ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (items.length - .3),pin:true,
+      onUpdate:s => goTo(Math.min(items.length - 1, Math.floor(s.progress * items.length * .999)))});
+    return () => { st.kill(); sec.classList.remove('pinned'); gsap.set([...imgs, ...txts],{clearProps:'all'}); };
+  }
+});
+
+/* ---- gallery: the next image unfolds as the current one moves on ---- */
+{
+  const track = $('#galTrack'), slides = $$('.gs', track), thumb = $('#galThumb');
+  const n = slides.length, GAP = 24;
+  const FR = [0.7467, 0.1557, 0.0709];   // Figma: 1338 / 279 / 127 of 1792
+  let cur = 0;
+  function layout(animate){
+    const W = track.clientWidth;
+    slides.forEach((s,j) => {
+      const k = j - cur;
+      const w = k >= 0 && k < 3 ? (W - GAP * 2) * FR[k] / FR.reduce((a,b) => a + b) : 0;
+      const props = {width:w, marginRight: k >= 0 && k < 2 ? GAP : 0};
+      animate ? gsap.to(s,{...props,duration:1,ease:'power3.inOut'}) : gsap.set(s, props);
+      gsap.set($('img', s),{width:(W - GAP * 2) * FR[0] / FR.reduce((a,b) => a + b)});
+    });
+    gsap.to(thumb,{width:(100 / n) + '%',left:(cur * 100 / n) + '%',duration:animate ? .8 : 0,ease:'power3.inOut'});
+    $('#galPrev').disabled = cur === 0; $('#galNext').disabled = cur === n - 1;
+  }
+  $('#galNext').addEventListener('click', () => { if (cur < n - 1) { cur++; layout(true); } });
+  $('#galPrev').addEventListener('click', () => { if (cur > 0) { cur--; layout(true); } });
+  addEventListener('resize', () => layout(false));
+  layout(false);
+}
+
+/* ---- story carousel ---- */
+{
+  const IM = [['p1-l.jpg','p1-s.jpg'],['p2-l.jpg','p2-s.jpg'],['p3-l.jpg','p3-s.jpg']];
+  const left = $('#stLeft'), small = $('#stSmall'), texts = $$('#stText > div'), num = $('#stNum');
+  let cur = 0;
+  gsap.set(texts,{autoAlpha:0}); gsap.set(texts[0],{autoAlpha:1});
+  function swapImg(box, src, dir){
+    const old = box.lastElementChild, im = document.createElement('img');
+    im.src = A(src); im.alt = ''; box.appendChild(im);
+    gsap.fromTo(im,{clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0%)',duration:1.1,ease:'power3.inOut',onComplete:() => old.remove()});
+    gsap.fromTo(im,{scale:1.12},{scale:1,duration:1.5,ease:'power3.out'});
+  }
+  function go(i, dir){
+    const prev = cur; cur = (i + 3) % 3;
+    swapImg(left, IM[cur][0], dir); swapImg(small, IM[cur][1], dir);
+    gsap.to(texts[prev],{autoAlpha:0,x:-20 * dir,duration:.35,ease:'power2.in'});
+    gsap.fromTo(texts[cur],{autoAlpha:0,x:24 * dir},{autoAlpha:1,x:0,duration:.7,ease:'power3.out',delay:.25});
+    num.textContent = `${cur + 1} / 3`;
+  }
+  $('#stNext').addEventListener('click', () => go(cur + 1, 1));
+  $('#stPrev').addEventListener('click', () => go(cur - 1, -1));
+}
+
+/* ---- sanctuary film: grows from a framed still to full bleed ---- */
+{
+  const m = $('#flMedia'), img = $('img', m);
+  gsap.fromTo(m,{clipPath:() => isMobile() ? 'inset(22% 18% 22% 18%)' : 'inset(18% 32% 18% 32%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',
+    scrollTrigger:{trigger:'#fl',start:'top bottom',end:'top top',scrub:.6,invalidateOnRefresh:true}});
+  gsap.fromTo(img,{scale:1.35},{scale:1,ease:'none',scrollTrigger:{trigger:'#fl',start:'top bottom',end:'bottom top',scrub:.6}});
+  // drift stands in for the film; the button pauses it
+  const drift = gsap.to(img,{xPercent:-3,yPercent:-2,duration:9,ease:'sine.inOut',yoyo:true,repeat:-1});
+  const btn = $('#flCtrl');
+  btn.addEventListener('click', () => {
+    const p = !drift.paused(); drift.paused(p);
+    btn.innerHTML = `<svg><use href="#i-${p ? 'play' : 'pause'}"/></svg>`; btn.setAttribute('aria-label', p ? 'Play film' : 'Pause film');
+  });
+  const cl = gsap.to('#clImg',{scale:1.06,duration:8,ease:'sine.inOut',yoyo:true,repeat:-1});
+  $('#clCtrl').addEventListener('click', e => {
+    const p = !cl.paused(); cl.paused(p);
+    e.currentTarget.innerHTML = `<svg><use href="#i-${p ? 'play' : 'pause'}"/></svg>`;
+  });
+}
+
+/* ---- touch the interior: click and drag to look around ---- */
+{
+  const seat = $('#seat'), img = $('img', seat), hint = $('#seatHint');
+  const xTo = gsap.quickTo(img,'xPercent',{duration:.8,ease:'power3.out'}), yTo = gsap.quickTo(img,'yPercent',{duration:.8,ease:'power3.out'});
+  let down = null, pos = {x:0,y:0}, hinted = true;
+  gsap.to('.pulse i',{scale:1.08,opacity:'-=.15',duration:1.2,ease:'sine.inOut',yoyo:true,repeat:-1,stagger:.2});
+  const LIM = 11;   // the photo is 130% of the frame: ±11.5% each way
+  const clamp = v => Math.max(-LIM, Math.min(LIM, v));
+  function moveTo(x, y){ pos = {x:clamp(x), y:clamp(y)}; xTo(pos.x); yTo(pos.y); if (hinted){ hinted = false; gsap.to(hint,{autoAlpha:0,duration:.4}); } }
+  seat.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY, px:pos.x, py:pos.y}; seat.classList.add('drag'); seat.setPointerCapture(e.pointerId); });
+  seat.addEventListener('pointermove', e => {
+    if (!down) return;
+    const r = seat.getBoundingClientRect();
+    moveTo(down.px + (e.clientX - down.x) / r.width * 100 / 1.3, down.py + (e.clientY - down.y) / r.height * 100 / 1.3);
+  });
+  const up = () => { down = null; seat.classList.remove('drag'); };
+  seat.addEventListener('pointerup', up); seat.addEventListener('pointercancel', up);
+  seat.addEventListener('keydown', e => {
+    const k = {ArrowLeft:[4,0],ArrowRight:[-4,0],ArrowUp:[0,4],ArrowDown:[0,-4]}[e.key];
+    if (k){ e.preventDefault(); moveTo(pos.x + k[0], pos.y + k[1]); }
+  });
+}
+
+/* ---- cabin switcher: toggle between the two states ---- */
+{
+  const btns = $$('.seg button'), pill = $('#segPill'), imgs = $$('#cabMedia img'), texts = $$('#cabText > div');
+  let cur = 0;
+  gsap.set(imgs[1],{autoAlpha:0}); gsap.set(texts[1],{autoAlpha:0});
+  btns.forEach((b,i) => b.addEventListener('click', () => {
+    if (i === cur) return;
+    const prev = cur; cur = i; const dir = i > prev ? 1 : -1;
+    btns.forEach((x,j) => x.setAttribute('aria-pressed', j === i));
+    gsap.to(pill,{x:b.offsetLeft - 1,duration:.6,ease:'power3.inOut'});
+    gsap.set(imgs[i],{autoAlpha:1,zIndex:2}); gsap.set(imgs[prev],{zIndex:1});
+    gsap.fromTo(imgs[i],{clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0%)',duration:1.1,ease:'power3.inOut',onComplete:() => gsap.set(imgs[prev],{autoAlpha:0})});
+    gsap.fromTo(imgs[i],{scale:1.1},{scale:1,duration:1.4,ease:'power3.out'});
+    gsap.to(texts[prev],{autoAlpha:0,y:-12,duration:.3,ease:'power2.in'});
+    gsap.fromTo(texts[i],{autoAlpha:0,y:16},{autoAlpha:1,y:0,duration:.7,ease:'power3.out',delay:.25});
+  }));
+}
+
+/* ---- create your own: tabs + paint swatches ---- */
+{
+  const tabs = $$('#cfgTabs button'), ind = $('#cfgInd'), gal = $('#cfgGal');
+  const SETS = [
+    ['cfg-main.jpg','cfg-s1.jpg','cfg-s2.jpg'],
+    ['sil-int1.jpg','p1-l.jpg','q2.jpg'],
+    ['g4.jpg','model-rr.jpg','g2.jpg'],
+    ['q3.jpg','cabin-audio.jpg','g5.jpg'],
+  ];
+  const boxes = [gal.firstElementChild, ...$$('.cfg-side > div', gal)];
+  function moveInd(b, animate){ gsap.to(ind,{x:b.offsetLeft,width:b.offsetWidth,duration:animate ? .6 : 0,ease:'power3.inOut'}); }
+  tabs.forEach((b,i) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-selected') === 'true') return;
+    tabs.forEach(t => t.setAttribute('aria-selected', t === b));
+    moveInd(b, true);
+    boxes.forEach((box,j) => {
+      const old = box.querySelector('img'), im = document.createElement('img');
+      im.src = A(SETS[i][j]); im.alt = ''; box.appendChild(im);
+      gsap.fromTo(im,{autoAlpha:0,scale:1.06},{autoAlpha:1,scale:1,duration:.9,delay:j * .08,ease:'power3.out',onComplete:() => old.remove()});
+    });
+  }));
+  const sws = $$('#swRow .sw'), name = $('#swName');
+  sws.forEach(s => s.addEventListener('click', () => {
+    sws.forEach(x => x.setAttribute('aria-pressed', x === s));
+    const [a, b] = name.children;
+    gsap.to(name.children,{autoAlpha:0,y:-6,duration:.18,ease:'power1.in',onComplete:() => {
+      a.textContent = s.dataset.name; b.textContent = s.dataset.fin;
+      gsap.fromTo(name.children,{autoAlpha:0,y:8},{autoAlpha:1,y:0,duration:.45,stagger:.05,ease:'power3.out'});
+    }});
+  }));
+  const place = () => moveInd(tabs.find(t => t.getAttribute('aria-selected') === 'true'), false);
+  addEventListener('resize', place);
+  if (document.fonts) document.fonts.ready.then(place);
+  place();
+}
+
+/* ---- explore further rail ---- */
+{
+  const rail = $('#rail'), prev = $('#xfPrev'), next = $('#xfNext');
+  const step = () => rail.firstElementChild.offsetWidth + 32;
+  const sync = () => { prev.disabled = rail.scrollLeft < 4; next.disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 4; };
+  prev.addEventListener('click', () => rail.scrollBy({left:-step(),behavior:'smooth'}));
+  next.addEventListener('click', () => rail.scrollBy({left:step(),behavior:'smooth'}));
+  rail.addEventListener('scroll', sync, {passive:true});
+  sync();
+}
+
+/* recalculate pins once images have their final size */
+ScrollTrigger.sort();
+addEventListener('load', () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+</script>
+</body>
+</html>
