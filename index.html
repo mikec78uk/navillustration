@@ -285,7 +285,10 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 
 /* ---------- Scroll transition: enlarging square ---------- */
 .tx{position:relative;background:#111}
-.tx-stage{position:relative;height:100vh;overflow:hidden}
+.tx-stage{position:relative;z-index:2;height:100vh;overflow:hidden}
+/* features overlap the last screen of the transition and switch on as it ends,
+   so the hand-over is seamless (same image, same place) */
+#features{margin-top:-100vh;z-index:3;visibility:hidden}
 .tx-bg,.tx-reveal{position:absolute;inset:0}
 .tx-bg img,.tx-reveal img{width:100%;height:100%;object-fit:cover;will-change:transform}
 .tx-reveal{clip-path:inset(50% 50% 50% 50%);will-change:clip-path}
@@ -1470,23 +1473,56 @@ $$('.tx').forEach(tx => {
   tl.to({}, {duration:.25});   // brief hold on the revealed frame before moving on
 });
 
-/* ---- features: pinned, each scroll step brings in the next slide ---- */
+/* ---- features: pinned; scroll moves between states, each change plays as
+        a timed transition rather than being scrubbed with the scrollbar ---- */
 {
   const sec = $('#features'), slides = $$('.fslide', sec), n = slides.length;
+  const intro = $('.f-intro', sec), count = $('.f-count', sec);
   const num = $('#fNum'), fbar = $('#fBar');
+  const cap = i => slides[i].querySelector('.f-cap');
+  let cur = 0, shown = false;
+
   gsap.set(slides.slice(1),{autoAlpha:0});
-  const tl = gsap.timeline({scrollTrigger:{trigger:sec,start:'top top',end:() => '+=' + innerHeight * (n - .3),pin:true,scrub:.5,
-    onUpdate(self){ const i = Math.min(n - 1, Math.floor(self.progress * n * .999)); num.textContent = String(i + 1).padStart(2,'0'); gsap.set(fbar,{scaleX:(i + 1) / n}); }}});
-  tl.to('#features .f-intro',{autoAlpha:0,y:-30,duration:.3},.35);
-  slides.forEach((s,i) => {
-    if (!i) return;
-    const at = i - .6;
-    tl.to(slides[i-1].querySelector('.f-cap'),{autoAlpha:0,y:-24,duration:.25,ease:'power2.in'},at)
-      .fromTo(s,{autoAlpha:0},{autoAlpha:1,duration:.45,ease:'power2.inOut'},at + .1)
-      .fromTo(s.querySelector('img'),{scale:1.08},{scale:1,duration:.7,ease:'power2.out'},at + .1)
-      .fromTo(s.querySelector('.f-cap'),{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.35,ease:'power2.out'},at + .35);
-  });
-  tl.to({}, {duration:.4});
+  gsap.set([intro, count, ...slides.map((s,i) => cap(i))],{autoAlpha:0});
+  gsap.set(fbar,{scaleX:1 / n});
+
+  // text arrives once the section is on screen, and leaves if you scroll back up
+  const showText = on => {
+    shown = on;
+    gsap.killTweensOf([intro, count, cap(cur)]);
+    if (on) {
+      const tl = gsap.timeline();
+      if (cur === 0) tl.fromTo(intro,{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.8,ease:'power3.out'},0);
+      tl.fromTo(cap(cur),{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.8,ease:'power3.out'},.15)
+        .fromTo(count,{autoAlpha:0},{autoAlpha:1,duration:.6},.3);
+    } else {
+      gsap.to([intro, count, cap(cur)],{autoAlpha:0,duration:.3});
+    }
+  };
+
+  const goTo = i => {
+    if (i === cur) return;
+    const prev = cur, dir = i > prev ? 1 : -1; cur = i;
+    const from = slides[prev], to = slides[i];
+    gsap.killTweensOf([from, to, from.querySelector('img'), to.querySelector('img'), cap(prev), cap(i), intro]);
+    slides.forEach((s,k) => gsap.set(s,{zIndex:k === i ? 2 : k === prev ? 1 : 0}));
+    slides.forEach((s,k) => { if (k !== i && k !== prev) gsap.set([s, cap(k)],{autoAlpha:0}); });
+    // outgoing text lifts away, then the new slide crossfades in with a slow settle
+    gsap.to(cap(prev),{autoAlpha:0,y:-24 * dir,duration:.35,ease:'power2.in'});
+    gsap.to(intro,{autoAlpha:i === 0 && shown ? 1 : 0,y:i === 0 ? 0 : -30,duration:i === 0 ? .7 : .35,delay:i === 0 ? .35 : 0,ease:'power2.inOut'});
+    gsap.fromTo(to,{autoAlpha:0},{autoAlpha:1,duration:.9,ease:'power2.inOut',delay:.15,
+      onComplete:() => gsap.set(from,{autoAlpha:0})});
+    gsap.fromTo(to.querySelector('img'),{scale:1.08},{scale:1,duration:1.4,ease:'power3.out',delay:.15});
+    if (shown) gsap.fromTo(cap(i),{autoAlpha:0,y:30 * dir},{autoAlpha:1,y:0,duration:.7,ease:'power3.out',delay:.55});
+    num.textContent = String(i + 1).padStart(2,'0');
+    gsap.to(fbar,{scaleX:(i + 1) / n,duration:.6,ease:'power2.out'});
+  };
+
+  ScrollTrigger.create({trigger:sec,start:'top top',
+    onEnter:() => { gsap.set(sec,{visibility:'visible'}); showText(true); },
+    onLeaveBack:() => { gsap.set(sec,{visibility:'hidden'}); showText(false); }});
+  ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (n - .3),pin:true,
+    onUpdate(self){ goTo(Math.min(n - 1, Math.floor(self.progress * n * .999))); }});
 }
 
 /* ---- end video: gentle parallax + lock-up scale ---- */
