@@ -187,18 +187,9 @@ main{padding-top:var(--hdr-h);overflow-x:clip}
 body.hdr-hidden .subnav{top:0}
 .dd{position:relative}
 .np-btn{display:flex;align-items:center;gap:4px;height:48px}
-.np-btn svg,.enq-btn svg.chev{width:16px;height:16px;transition:rotate .45s cubic-bezier(.7,0,.2,1)}
-.dd.open .np-btn svg{rotate:180deg}
+.enq-btn svg.chev{width:16px;height:16px;transition:rotate .45s cubic-bezier(.7,0,.2,1)}
 .dd-panel{position:absolute;top:calc(100% + 15px);background:#fff;visibility:hidden;clip-path:inset(0 0 100% 0);box-shadow:0 30px 50px -30px rgba(0,0,0,.25)}
 .dd.up .dd-panel{top:auto;bottom:calc(100% + 15px)}
-.np-panel{left:calc(var(--pad-x) * -1);width:clamp(440px,29vw,540px);padding:24px var(--pad-x) 32px}
-.np-list .t-item{white-space:nowrap}
-.np-head{color:var(--g600);margin-bottom:20px}
-.np-list{display:flex;flex-direction:column;gap:20px}
-.np-list a{display:flex;align-items:center;gap:20px}
-.np-list .t-item{padding-bottom:4px}
-.np-list img{width:96px;aspect-ratio:240/139;object-fit:cover;flex:none}
-.np-list .cur{color:var(--g600);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-left:auto}
 .sub-links{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);display:flex;gap:40px;align-items:center}
 .sub-links a{position:relative;height:100%;display:flex;align-items:center;color:var(--g600);transition:color .3s}
 .sub-links a:hover,.sub-links a.on{color:var(--night)}
@@ -473,7 +464,6 @@ body.hdr-hidden .subnav{top:0}
   .subnav{gap:12px}
   .sub-links{display:none}
   .np-btn{font-size:12px}
-  .np-panel{width:100vw}
   .enq-btn{padding:0 14px;font-size:12px;height:40px}
   .specs-sec{padding:96px var(--pad-x)}
   .stats{grid-template-columns:1fr 1fr;gap:32px 16px}
@@ -532,17 +522,16 @@ body.hdr-hidden .subnav{top:0}
   .ftr-legal{flex-direction:column;gap:16px;margin-top:64px}
 }
 
-/* Mock-up annotation + nameplate switcher (shared with index.html) */
-.note{position:fixed;right:16px;bottom:16px;z-index:40;max-width:320px;background:rgba(20,22,24,.86);color:#fff;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;line-height:1.5;padding:12px 28px 14px 14px;border-radius:6px;font-family:var(--sans)}
-.note b{font-weight:700}
-.note a{text-decoration:underline}
-.note > button{position:absolute;top:6px;right:8px;color:#fff;opacity:.6;font-size:14px}
-.np-switch{display:flex;gap:2px;padding:3px;margin:8px 0 10px;border-radius:999px;background:rgba(255,255,255,.12);width:max-content}
-.np-switch a{padding:6px 14px;border-radius:999px;text-decoration:none!important;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.72);transition:background .3s,color .3s}
-.np-switch a:hover{color:#fff}
-.np-switch a[aria-current="page"]{background:#fff;color:#141618}
-@media (max-width:899px){.note{left:16px;right:16px;max-width:none}}
+/* Logo switches between the nameplate mock-ups; a hint says so on hover */
+.logo{display:block}
+.logo-tip{position:absolute;left:50%;top:calc(100% + 22px);translate:-50% -6px;display:flex;align-items:center;gap:10px;white-space:nowrap;
+  padding:10px 14px;background:#141618;color:#fff;font:500 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,translate .45s cubic-bezier(.16,1,.3,1),visibility .3s}
+.logo-tip::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;background:inherit;translate:-50% 0;rotate:45deg}
+.logo-tip svg{width:14px;height:14px;flex:none}
+.logo:hover .logo-tip,.logo:focus-visible .logo-tip{opacity:1;visibility:visible;translate:-50% 0}
+body.menu-open .logo-tip,html.locked .logo-tip{display:none}
+@media (hover:none){.logo-tip{display:none}}
 @media (prefers-reduced-motion: reduce){.hdr,.subnav,.btn::before,.t-item::after,.u-link,.link{transition:none}}
 </style>
 </head>
@@ -575,7 +564,7 @@ body.hdr-hidden .subnav{top:0}
       <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Toggle navigation</span>
     </button>
   </div>
-  <a class="logo" href="#" aria-label="Range Rover home"><img src="assets/rr/rr-wordmark.svg" alt="Range Rover"></a>
+  <a class="logo" href="index.html" aria-label="Range Rover. Switch to the Defender mock-up"><img src="assets/rr/rr-wordmark.svg" alt="Range Rover"><span class="logo-tip" aria-hidden="true">Switch to Defender mock-up<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8h11.5M9.5 4l4 4-4 4"/></svg></span></a>
   <div class="hdr-side r">
     <button class="icon-btn" aria-label="Search"><svg><use href="#i-search"/></svg></button>
     <button class="icon-btn" aria-label="My account"><svg><use href="#i-user"/></svg></button>
@@ -702,18 +691,7 @@ body.hdr-hidden .subnav{top:0}
 
   <!-- Sticky anchor bar -->
   <div class="subnav" id="subnav">
-    <div class="dd" id="npDD">
-      <button class="np-btn lbl" id="npBtn" aria-expanded="false" aria-controls="npPanel">Range Rover Electric<svg><use href="#i-down"/></svg></button>
-      <div class="dd-panel np-panel" id="npPanel">
-        <p class="np-head lbl-s">Range Rover nameplates</p>
-        <div class="np-list t-list">
-          <a href="#"><img src="assets/rr/thumb1.jpg" alt=""><span class="t-item">Range Rover</span></a>
-          <a href="#hero" aria-current="page"><img src="assets/rr/model-rr.jpg" alt=""><span class="t-item is-active">Range Rover Electric</span><span class="cur">Viewing</span></a>
-          <a href="#"><img src="assets/rr/thumb3.jpg" alt=""><span class="t-item">Range Rover Sport</span></a>
-          <a href="#"><img src="assets/rr/thumb2.jpg" alt=""><span class="t-item">Range Rover GT</span></a>
-        </div>
-      </div>
-    </div>
+    <p class="np-btn lbl">Range Rover Electric</p>
     <nav class="sub-links lbl" id="subLinks" aria-label="On this page">
       <a href="#highlights" class="on">Highlights</a>
       <a href="#design">Design</a>
@@ -722,7 +700,7 @@ body.hdr-hidden .subnav{top:0}
       <a href="#finance">Finance</a>
     </nav>
     <div class="dd" id="enqDD">
-      <button class="btn enq-btn" id="enqBtn" aria-expanded="false" aria-controls="enqPanel"><span>Enquire</span><svg class="chev" style="width:16px;height:16px"><use href="#i-chev"/></svg></button>
+      <button class="btn enq-btn" id="enqBtn" aria-expanded="false" aria-controls="enqPanel"><span>Purchase Options</span><svg class="chev" style="width:16px;height:16px"><use href="#i-chev"/></svg></button>
       <div class="dd-panel enq-panel" id="enqPanel">
         <a class="btn solid" href="#"><span>Enquire now</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
         <a class="btn" href="#"><span>Build your own</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
@@ -960,12 +938,6 @@ body.hdr-hidden .subnav{top:0}
   </footer>
 </main>
 
-<div class="note" id="note">
-  <button aria-label="Hide note" onclick="this.parentNode.remove()">×</button>
-  <b>Nameplate mock-ups</b>
-  <div class="np-switch" role="group" aria-label="Switch nameplate"><a href="index.html">Defender</a><a href="range-rover.html" aria-current="page">Range Rover</a></div>
-  The menu opens on Models. Point at a model to see its detail; the other options show their own brand image. The brand film is a stand-in until the film is supplied. Copy and prices are placeholders.
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1012,7 +984,7 @@ function nudge(el, by=8){
   el.addEventListener('mouseenter', () => gsap.to(el,{x:by,duration:.6,ease:'power3.out',overwrite:'auto'}));
   el.addEventListener('mouseleave', () => gsap.to(el,{x:0,duration:.6,ease:'power3.out',overwrite:'auto'}));
 }
-$$('#l1List .t-item, .sec-links .t-item, #l2-purchase .t-item, .np-list a').forEach(el => nudge(el));
+$$('#l1List .t-item, .sec-links .t-item, #l2-purchase .t-item').forEach(el => nudge(el));
 
 /* arrow fly-out / fly-in */
 $$('.btn, .link, .ml-acts a').forEach(el => {
@@ -1185,7 +1157,6 @@ function openMenu(){
   burgerTo(true);
   gsap.to(scrim,{autoAlpha:1,duration:.6,ease:'power2.out'});
   gsap.set(nav,{visibility:'visible'});
-  if ($('#note')) gsap.to('#note',{autoAlpha:0,duration:.3});
   if (isMobile()){
     // Models open by default
     gsap.set('#mL1',{xPercent:-25,autoAlpha:0}); gsap.set('.m-l2',{autoAlpha:0}); gsap.set('#mL2-models',{xPercent:0,autoAlpha:1});
@@ -1205,7 +1176,6 @@ function closeMenu(){
   menuBtn.setAttribute('aria-expanded','false');
   burgerTo(false);
   gsap.to(scrim,{autoAlpha:0,duration:.7,ease:'power2.inOut'});
-  if ($('#note')) gsap.to('#note',{autoAlpha:1,duration:.4,delay:.5});
   const done = () => { resetLevels(); gsap.set(nav,{visibility:'hidden'}); document.documentElement.classList.remove('locked'); document.body.classList.remove('menu-open'); };
   gsap.to(nav,{clipPath: isMobile() ? 'inset(0 0 100% 0)' : 'inset(0 100% 0 0)',duration:.7,ease:'expo.inOut',onComplete:done});
 }
@@ -1358,7 +1328,6 @@ function dropdown(dd, btn, panel){
   dropdowns.push(api);
   return api;
 }
-dropdown($('#npDD'), $('#npBtn'), $('#npPanel'));
 dropdown($('#enqDD'), $('#enqBtn'), $('#enqPanel'));
 function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
 
@@ -1388,7 +1357,6 @@ function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
     const y = st ? st.start + 2 : t.getBoundingClientRect().top + scrollY - bar.offsetHeight + 1;
     jumpTo(y);
   }));
-  $('#npPanel a[href="#hero"]').addEventListener('click', e => { e.preventDefault(); jumpTo(0); });
   let activeI = -1;
   function update(){
     const max = document.documentElement.scrollHeight - innerHeight;

@@ -83,7 +83,7 @@ body.hdr-hidden .hdr{transform:translateY(-100%)}
 .hdr > *:not(.hdr-bg){position:relative}
 .hdr-left,.hdr-right{display:flex;align-items:center;gap:32px;flex:1}
 .hdr-right{justify-content:flex-end}
-.logo{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);color:#2d2c2c}
+.logo{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);color:#2d2c2c;z-index:2}
 .logo svg{width:196px;height:19px}
 
 .menu-btn{display:flex;align-items:center;gap:14px;height:40px;
@@ -661,20 +661,16 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   .f-meta nav{gap:16px 24px;flex-wrap:wrap}
 }
 
-/* Mock-up annotation */
-.note{
-  position:fixed;right:16px;bottom:16px;z-index:40;max-width:320px;
-  background:rgba(20,22,24,.86);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  font-size:12px;line-height:1.5;padding:12px 28px 12px 14px;border-radius:6px;
-}
-.note b{font-weight:700}
-.note a{text-decoration:underline}
-.note > button{position:absolute;top:6px;right:8px;color:#fff;opacity:.6;font-size:14px}
-.np-switch{display:flex;gap:2px;padding:3px;margin:8px 0 10px;border-radius:999px;background:rgba(255,255,255,.12);width:max-content}
-.np-switch a{padding:6px 14px;border-radius:999px;text-decoration:none!important;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.72);transition:background .3s,color .3s}
-.np-switch a:hover{color:#fff}
-.np-switch a[aria-current="page"]{background:#fff;color:#141618}
-@media (max-width:899px){.note{left:16px;right:16px;max-width:none}}
+/* Logo switches between the nameplate mock-ups; a hint says so on hover */
+.logo{display:block}
+.logo-tip{position:absolute;left:50%;top:calc(100% + 22px);translate:-50% -6px;display:flex;align-items:center;gap:10px;white-space:nowrap;
+  padding:10px 14px;background:#141618;color:#fff;font:500 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,translate .45s cubic-bezier(.16,1,.3,1),visibility .3s}
+.logo-tip::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;background:inherit;translate:-50% 0;rotate:45deg}
+.logo-tip svg{width:14px;height:14px;flex:none}
+.logo:hover .logo-tip,.logo:focus-visible .logo-tip{opacity:1;visibility:visible;translate:-50% 0}
+body.menu-open .logo-tip,html.locked .logo-tip{display:none}
+@media (hover:none){.logo-tip{display:none}}
 @media (prefers-reduced-motion: reduce){ .t-item::after,.u-link,.btn::before,.hdr,.subnav{transition:none} }
 </style>
 </head>
@@ -717,9 +713,9 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
       <span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Toggle navigation</span>
     </button>
   </div>
-  <a class="logo" href="#" aria-label="Defender home">
+  <a class="logo" href="range-rover.html" aria-label="Defender. Switch to the Range Rover mock-up">
     <svg viewBox="0 0 330 32"><use href="assets/defender-wordmark.svg#mark"/></svg>
-  </a>
+  <span class="logo-tip" aria-hidden="true">Switch to Range Rover mock-up<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8h11.5M9.5 4l4 4-4 4"/></svg></span></a>
   <div class="hdr-right">
     <button class="icon-btn" aria-label="Search"><svg><use href="#i-search"/></svg></button>
     <button class="icon-btn" aria-label="My account"><svg><use href="#i-user"/></svg></button>
@@ -1195,12 +1191,6 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   </footer>
 </main>
 
-<div class="note" id="note">
-  <button aria-label="Hide note" onclick="this.parentNode.remove()">×</button>
-  <b>Nameplate mock-ups</b>
-  <div class="np-switch" role="group" aria-label="Switch nameplate"><a href="index.html" aria-current="page">Defender</a><a href="range-rover.html">Range Rover</a></div>
-  The global nav sits in a solid header that hides on scroll down and returns on scroll up. Open the menu to see the page blur behind it. Earlier transparent-header version: <a href="transparent-hero.html">transparent-hero.html</a>. Copy and prices are placeholders.
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1340,7 +1330,6 @@ function openMenu(){
   menuBtn.setAttribute('aria-expanded','true');
   burgerTo(true); backdrop(true);
   gsap.set(nav,{visibility:'visible'});
-  if ($('#note')) gsap.to('#note',{autoAlpha:0,duration:.3});
   if (isMobile()){
     gsap.set('#mL1',{xPercent:0,autoAlpha:1}); gsap.set('.m-l2',{autoAlpha:0});
     gsap.fromTo(nav,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.75,ease:'expo.inOut'});
@@ -1357,7 +1346,6 @@ function closeMenu(){
   if (!open) return; open = false;
   menuBtn.setAttribute('aria-expanded','false');
   burgerTo(false); backdrop(false);
-  if ($('#note')) gsap.to('#note',{autoAlpha:1,duration:.4,delay:.5});
   const done = () => { resetLevels(); gsap.set(nav,{visibility:'hidden'}); document.documentElement.classList.remove('locked'); };
   if (isMobile()){
     gsap.to(nav,{clipPath:'inset(0 0 100% 0)',duration:.6,ease:'expo.inOut',onComplete:done});
