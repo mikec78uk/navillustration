@@ -280,6 +280,15 @@ body.hdr-hidden .subnav{top:0}
   box-shadow:0 24px 40px -24px rgba(0,0,0,.25)}
 .subnav.compact .sub-links a{margin-left:var(--sub-indent);padding:12px 0;font-size:13px}
 .subnav.compact .sub-links a::after{bottom:6px}
+/* when the red CTA can't fit beside the current-section label, it moves into the dropdown */
+.subnav.no-cta .sub-cta{display:none}
+.sub-cta-m{display:none}
+.subnav.compact.no-cta .sub-links .sub-cta-m{display:flex;align-self:stretch;margin:20px var(--pad-x) 0;padding:0 24px;height:56px;
+  justify-content:space-between;align-items:center;gap:14px;background:#ff4747;color:var(--ink);font-size:13px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;font-stretch:var(--f-wide);white-space:nowrap}
+.subnav.compact.no-cta .sub-links .sub-cta-m::after{display:none}
+.sub-cta-m .arrow-box{width:16px;height:16px;display:inline-flex}
+.sub-cta-m svg{width:16px;height:16px}
 
 /* anchor sections clear the sticky bar */
 [data-anchor]{scroll-margin-top:var(--sub-h)}
@@ -514,7 +523,7 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   .subnav.compact .sub-links a{font-size:12px;letter-spacing:.06em}
   .sub-links{gap:28px;padding-right:20px}
   .sub-links a{font-size:12px}
-  .sub-cta{display:none}
+  .sub-cta{padding:0 24px;font-size:12px}
   .overview{grid-template-columns:1fr;gap:48px}
   .ov-left{position:static;padding:0}
   .ov-right{gap:56px}
@@ -746,6 +755,7 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
       <a href="#technology">Technology</a>
       <a href="#performance">Performance</a>
       <a href="#finance">Finance</a>
+      <a class="sub-cta-m" href="#"><span>In stock vehicles</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a>
     </nav>
     <button class="sub-toggle" id="subToggle" type="button" aria-expanded="false" aria-controls="subLinks" aria-label="Show page sections">
       <span class="sub-current" id="subCurrent"><span>Overview</span></span>
@@ -814,7 +824,7 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
         <a class="link-cta" href="#"><span>Explore exterior</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a>
       </div>
       <div class="fslide"><img src="assets/nameplate/feat1.jpg" alt="Defender OCTA front" loading="lazy"><div class="f-cap"><h3 class="h2">Open mesh<br>cooling</h3><p class="body">Sharper geometric styling meets open-mesh engineering. The OCTA grille increases vital airflow, cooling the high-performance V8 engine it covers.</p></div></div>
-      <div class="fslide"><img src="assets/nameplate/feat2.jpg" alt="Defender OCTA headlights" loading="lazy"><div class="f-cap"><h3 class="h2">Tactical<br>lighting</h3><p class="body">Adaptive Matrix LED headlights with signature circular Daytime Running Light (DRL) illuminate the darkest routes.</p></div></div>
+      <div class="fslide" style="background:#060606"><img src="assets/nameplate/feat2.jpg" alt="Defender OCTA headlights" loading="lazy"><div class="f-cap"><h3 class="h2">Tactical<br>lighting</h3><p class="body">Adaptive Matrix LED headlights with signature circular Daytime Running Light (DRL) illuminate the darkest routes.</p></div></div>
       <div class="fslide"><img src="assets/nameplate/feat3.jpg" alt="Defender OCTA three-quarter view" loading="lazy"><div class="f-cap"><h3 class="h2">Command<br>the ground</h3><p class="body">Exclusive 20-inch multi-spoke wheels combine structural strength with bold design. Personalise your stance with a range of gloss and diamond finishes.</p></div></div>
       <div class="fslide"><img src="assets/nameplate/feat4.jpg" alt="Defender OCTA side profile" loading="lazy"><div class="f-cap"><h3 class="h2">Continuous<br>airflow</h3><p class="body">Mirroring the front grille’s sharp open-mesh styling, the side fender intake completes OCTA’s cooling ecosystem.</p></div></div>
       <div class="fslide"><img src="assets/nameplate/feat5.jpg" alt="Defender OCTA rear" loading="lazy"><div class="f-cap"><h3 class="h2">Take it all<br>with you</h3><p class="body">Room for all your kit with the new optional Tail Door Gear Carrier. Finished in Gloss Black with Defender script.</p></div></div>
@@ -1419,7 +1429,8 @@ addEventListener('scroll', () => {
 /* ---- sticky sub nav: anchors, active section, scroll progress ---- */
 {
   const bar = $('#subnav'), list = $('#subLinks'), toggle = $('#subToggle'), cur = $('#subCurrent');
-  const links = $$('#subLinks a'), prog = $('#subProg');
+  const links = $$('#subLinks a:not(.sub-cta-m)'), ctaM = $('#subLinks .sub-cta-m'), prog = $('#subProg');
+  const items = [...links, ctaM];
   const sections = links.map(a => $(a.getAttribute('href')));
   const subH = () => bar.offsetHeight;
   const isCompact = () => bar.classList.contains('compact');
@@ -1428,13 +1439,21 @@ addEventListener('scroll', () => {
   /* compact mode (Figma "DEF Nameplate Nav" mobile): whenever the full row
      of links would be clipped, show the current section + a menu icon */
   function fit(){
-    const was = isCompact();
-    bar.classList.remove('compact');
+    const was = isCompact(), wasNoCta = bar.classList.contains('no-cta');
+    bar.classList.remove('compact', 'no-cta');
     const clipped = list.scrollWidth > list.clientWidth + 1;
     bar.classList.toggle('compact', clipped);
-    if (was !== clipped) {
+    // compact bar: if the red CTA leaves too little room for the longest
+    // section name + menu icon, move the CTA into the dropdown instead
+    let noCta = false;
+    if (clipped) {
+      const longest = Math.max(...links.map(a => a.scrollWidth));
+      noCta = toggle.clientWidth < longest + 16 + 16 + 32 + 24;
+      bar.classList.toggle('no-cta', noCta);
+    }
+    if (was !== clipped || wasNoCta !== noCta) {
       setOpen(false, true);
-      gsap.set(links,{clearProps:'opacity,visibility,transform'});
+      gsap.set(items,{clearProps:'opacity,visibility,transform'});
       gsap.set(list,{clearProps:'visibility,clipPath'});
     }
   }
@@ -1449,9 +1468,9 @@ addEventListener('scroll', () => {
       ? gsap.timeline()
           .set(list,{visibility:'visible'})
           .fromTo(list,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.55,ease:'power3.inOut'})
-          .fromTo(links,{autoAlpha:0,y:-10},{autoAlpha:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},.15)
+          .fromTo(items,{autoAlpha:0,y:-10},{autoAlpha:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},.15)
       : gsap.timeline()
-          .to(links,{autoAlpha:0,duration:.2,ease:'power1.in'})
+          .to(items,{autoAlpha:0,duration:.2,ease:'power1.in'})
           .to(list,{clipPath:'inset(0 0 100% 0)',duration:.4,ease:'power3.inOut'},.05)
           .set(list,{visibility:'hidden'});
   }
@@ -1466,7 +1485,9 @@ addEventListener('scroll', () => {
   });
 
   $$('#subnav a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const t = $(a.getAttribute('href')); if (!t) return;
+    const h = a.getAttribute('href');
+    if (h === '#') { if (open) setOpen(false); return; }   // CTAs: placeholder links
+    const t = $(h); if (!t) return;
     e.preventDefault();
     if (open) setOpen(false);
     const y = t.getBoundingClientRect().top + scrollY - (t.id === 'hero' ? 0 : subH()) + 1;
