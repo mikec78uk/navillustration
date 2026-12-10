@@ -121,11 +121,13 @@ body.hdr-hidden .hdr{transform:translateY(-100%)}
 
 /* models column */
 .m-rows{display:flex;flex-direction:column;gap:20px}
-.m-row{display:flex;align-items:center;gap:24px}
+.m-row{display:flex;align-items:center;gap:clamp(16px,1.5vw,24px)}
 .m-thumb{width:clamp(120px,9.5vw,220px);aspect-ratio:240/139;overflow:hidden;flex:none;background:var(--n50)}
 .m-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 .m-row:hover .m-thumb img,.m-row.is-active .m-thumb img{transform:scale(1.06)}
 .m-row .t-item{padding-bottom:4px}
+.m-txt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.m-price{font-size:14px;line-height:18px;white-space:nowrap;letter-spacing:0;text-transform:none;font-weight:400;color:var(--g700)}
 .sec-links{display:flex;flex-direction:column;gap:24px;margin-top:48px}
 
 /* third column: brand film / brand image / model detail */
@@ -1002,21 +1004,21 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
 const A = f => 'assets/rr/' + f;
 const MODELS = [
   { id:'rr', name:'Range Rover', thumb:'thumb1.jpg', front:'model-rr.jpg', bg:'sil-int2.jpg',
-    fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £xxx,xxx',
+    fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £107,530',
     desc:'The original luxury SUV. Peerless refinement, effortless capability and a serene, modern interior.' },
   { id:'gt', name:'Range Rover GT', thumb:'thumb2.jpg', front:'model-gt.jpg', bg:'p2-s.jpg',
-    fuel:'Electric', price:'From £xx,xxx',
+    fuel:'Electric', price:'From £107,530',
     desc:'Grand touring, reimagined. A lower, sleeker Range Rover built for long, unhurried journeys.' },
   { id:'sport', name:'Range Rover Sport', thumb:'thumb3.jpg', front:'model-sport.jpg', bg:'sil-int1.jpg',
-    fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £xx,xxx',
+    fuel:'Electric · Plug-in hybrid · Mild hybrid', price:'From £77,620',
     desc:'Dynamic and assured. The most driver-focused Range Rover, with presence to match.' },
 ];
 const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
 
 document.getElementById('modelRows').innerHTML = MODELS.map(m =>
-  `<a class="m-row" href="#" data-model="${m.id}"><span class="m-thumb"><img src="${A(m.thumb)}" alt=""></span><span class="t-item">${m.name}</span></a>`).join('');
+  `<a class="m-row" href="#" data-model="${m.id}"><span class="m-thumb"><img src="${A(m.thumb)}" alt=""></span><span class="m-txt"><span class="t-item">${m.name}</span><span class="m-price">${m.price}</span></span></a>`).join('');
 document.getElementById('mModels').innerHTML = MODELS.map(m =>
-  `<a href="#"><img src="${A(m.thumb)}" alt="">${m.name}</a>`).join('');
+  `<a href="#"><img src="${A(m.thumb)}" alt=""><span class="m-txt">${m.name}<span class="m-price">${m.price}</span></span></a>`).join('');
 // warm the cache so the third column swaps instantly
 MODELS.forEach(m => [m.front, m.bg].forEach(f => { const i = new Image(); i.src = A(f); }));
 document.querySelectorAll('[data-img]').forEach(a => { const i = new Image(); i.src = A(a.dataset.img); });

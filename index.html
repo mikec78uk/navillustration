@@ -577,6 +577,7 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   .card .d-media{aspect-ratio:4/3}
   .card-name{font-size:14px;font-weight:700;font-stretch:var(--f-wide);text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center}
   .card-name svg{width:14px;height:14px;color:var(--red)}
+  .card-price{font-size:14px;line-height:1.3;color:var(--ink-soft);margin:-4px 0 2px}
   .card .chips{gap:6px}
   .card .chip{height:24px;padding:0 8px;font-size:10px}
   .dots{display:flex;gap:6px;margin:-8px 0 18px}
@@ -1200,22 +1201,22 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
 ================================================================== */
 const IMG = n => `Defenders/${encodeURIComponent(n)}.avif`;
 const MODELS = [
-  { id:'130', name:'Defender 130', img:IMG('Defender 130'), fuels:['hybrid','petrol','diesel'],
+  { id:'130', name:'Defender 130', img:IMG('Defender 130'), fuels:['hybrid','petrol','diesel'], price:'£xx,xxx',
     desc:'Space for up to eight adults, with all the capability you expect of a Defender.' },
-  { id:'110', name:'Defender 110', img:IMG('Defender 110'), fuels:['hybrid','petrol','diesel'],
+  { id:'110', name:'Defender 110', img:IMG('Defender 110'), fuels:['hybrid','petrol','diesel'], price:'£xx,xxx',
     desc:'The original five-door Defender. Room for the family, built for the unknown.',
     children:[
-      { id:'octa', name:'Defender 110 OCTA', title:'Defender OCTA', img:IMG('Defender OCTA'), fuels:['petrol'],
+      { id:'octa', name:'Defender 110 OCTA', title:'Defender OCTA', img:IMG('Defender OCTA'), fuels:['petrol'], price:'£148,245',
         desc:'For adventures of extreme proportions. The most powerful Defender ever made.' },
-      { id:'hardtop', name:'Defender Hard Top', img:IMG('Defender Hard top'), fuels:['diesel'],
+      { id:'hardtop', name:'Defender Hard Top', img:IMG('Defender Hard top'), fuels:['diesel'], price:'£xx,xxx',
         desc:'A dedicated commercial Defender, with the same capability and a load space built for work.' },
     ]},
-  { id:'90', name:'Defender 90', img:IMG('Defender 90'), fuels:['hybrid','petrol','diesel'],
+  { id:'90', name:'Defender 90', img:IMG('Defender 90'), fuels:['hybrid','petrol','diesel'], price:'£xx,xxx',
     desc:'Compact and agile, the short-wheelbase Defender goes further than you would think.' },
   { id:'collections', name:'Collections', img:null, fuels:[],
     desc:'Limited editions that push Defender’s character further still.',
     children:[
-      { id:'dakar', name:'Dakar', title:'Defender Dakar', img:null, fuels:['petrol'],
+      { id:'dakar', name:'Dakar', title:'Defender Dakar', img:null, fuels:['petrol'], price:'£xx,xxx',
         desc:'Inspired by Defender’s rally programme. Imagery to follow.' },
     ]},
 ];
@@ -1247,6 +1248,7 @@ document.getElementById('mAcc').innerHTML = MODELS.map(m => {
       <a class="card" href="#">
         <div class="d-media">${mediaHTML(c)}</div>
         <div class="card-name">${c.title||c.name}<svg><use href="#i-arrow"/></svg></div>
+        ${c.price ? `<p class="card-price">From ${c.price}</p>` : ''}
         <div class="chips">${chipsHTML(c.fuels)}</div>
       </a>`).join('')}</div>${cards.length>1?`<div class="dots">${cards.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>
   </div>`;
@@ -1438,7 +1440,7 @@ function setModel(id, first){
 
   // text
   $('#dTitle').textContent = m.title || m.name;
-  $('#dPrice').textContent = m.id === 'collections' ? '' : 'from £xx,xxx';
+  $('#dPrice').textContent = m.price ? 'from ' + m.price : '';
   $('#dChips').innerHTML = chipsHTML(m.fuels);
   $('#dDesc').textContent = m.desc;
   gsap.fromTo($$('#l3 .d-line > *'),
