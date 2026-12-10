@@ -258,6 +258,9 @@ body.hdr-hidden .subnav{top:0}
 .sub-cta::before{content:"";position:absolute;inset:0;background:var(--red-dark);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
 .sub-cta:hover::before{transform:scaleY(1)}
 .po-chev{width:14px;height:14px;rotate:90deg;transition:rotate .45s cubic-bezier(.7,0,.2,1),color .3s}
+.sub-po.open{z-index:2}
+/* when the bar sits low on the screen (under the hero) the panel opens upwards */
+.sub-po.up .po-panel{top:auto;bottom:100%;padding:16px 16px 4px}
 .sub-po.open .sub-cta{background:#2d2c2c;color:#f4f6f6}
 .sub-po.open .sub-cta::before{display:none}
 .sub-po.open .po-chev{rotate:-90deg;color:#fb4146}
@@ -1640,17 +1643,31 @@ addEventListener('scroll', () => {
     poOpen = on;
     po.classList.toggle('open', on);
     poBtn.setAttribute('aria-expanded', on);
-    if (instant) { gsap.set(poPanel,{visibility:on ? 'visible' : 'hidden',clipPath:on ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)'}); gsap.set(poItems,{clearProps:'opacity,visibility,transform'}); return; }
+    if (on) setDir();
+    const up = po.classList.contains('up'), shut = up ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
+    if (instant) { gsap.set(poPanel,{visibility:on ? 'visible' : 'hidden',clipPath:on ? 'inset(0% 0 0% 0)' : shut}); gsap.set(poItems,{clearProps:'opacity,visibility,transform'}); return; }
     poTl = on
       ? gsap.timeline()
           .set(poPanel,{visibility:'visible'})
-          .fromTo(poPanel,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.5,ease:'power3.inOut'})
-          .fromTo(poItems,{autoAlpha:0,y:-10},{autoAlpha:1,y:0,duration:.45,stagger:.05,ease:'power3.out'},.12)
+          .fromTo(poPanel,{clipPath:shut},{clipPath:'inset(0% 0 0% 0)',duration:.5,ease:'power3.inOut'})
+          .fromTo(poItems,{autoAlpha:0,y:up ? 10 : -10},{autoAlpha:1,y:0,duration:.45,stagger:.05,ease:'power3.out'},.12)
       : gsap.timeline()
           .to(poItems,{autoAlpha:0,duration:.18,ease:'power1.in'})
-          .to(poPanel,{clipPath:'inset(0 0 100% 0)',duration:.4,ease:'power3.inOut'},.04)
+          .to(poPanel,{clipPath:shut,duration:.4,ease:'power3.inOut'},.04)
           .set(poPanel,{visibility:'hidden'});
   }
+  // open towards whichever side has room: upwards when the bar is low on the screen
+  function setDir(){
+    const r = bar.getBoundingClientRect(), need = poPanel.offsetHeight;
+    const below = innerHeight - r.bottom, above = r.top;
+    po.classList.toggle('up', below < need && above > below);
+  }
+  // if the bar moves while open (it sticks to the top on scroll), flip the panel to match
+  addEventListener('scroll', () => {
+    if (!poOpen) return;
+    const was = po.classList.contains('up'); setDir();
+    if (was !== po.classList.contains('up')) gsap.set(poPanel,{clipPath:'inset(0% 0 0% 0)'});
+  }, {passive:true});
   poBtn.addEventListener('click', () => setPO(!poOpen));
   addEventListener('keydown', e => { if (e.key === 'Escape' && poOpen) { setPO(false); poBtn.focus(); } });
   document.addEventListener('click', e => { if (poOpen && !po.contains(e.target)) setPO(false); });
