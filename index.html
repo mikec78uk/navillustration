@@ -235,6 +235,7 @@ main{padding-top:var(--hdr-h);overflow-x:clip}
 .ctrl svg{width:14px;height:14px}
 
 /* ---------- Sub navigation (sticky) ---------- */
+.jump-veil{position:fixed;inset:0;z-index:9;background:var(--paper);opacity:0;visibility:hidden;pointer-events:none}
 .subnav{
   position:sticky;top:var(--hdr-h);z-index:10;height:var(--sub-h);
   display:flex;align-items:center;background:var(--paper);
@@ -835,6 +836,7 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
     </div>
   </section>
 
+  <div class="jump-veil" id="jumpVeil" aria-hidden="true"></div>
   <!-- Sticky sub navigation -->
   <div class="subnav" id="subnav">
     <a class="sub-badge" href="#hero" aria-label="Back to top"><svg><use href="#i-octa"/></svg></a>
@@ -1682,6 +1684,27 @@ addEventListener('scroll', () => {
     a.addEventListener('mouseleave', () => { if (isCompact()) gsap.to(a,{x:0,duration:.4,ease:'power3.out'}); });
   });
 
+  /* section jumps: rather than scrolling through everything in between, the
+     page fades under the bar, jumps straight to the section and fades back */
+  const veil = $('#jumpVeil');
+  let jumpTl = null;
+  function jumpTo(to, hideHdr){
+    // keep the main header tucked away so it doesn't drop in over the heading
+    if (hideHdr) setHdr(true);
+    hdrLock = true;
+    const land = () => {
+      scrollTo({top: to, behavior: 'instant'});
+      ScrollTrigger.update();
+      requestAnimationFrame(() => requestAnimationFrame(() => { hdrLock = false; lastY = scrollY; }));
+    };
+    if (jumpTl) jumpTl.kill();
+    if (reduce) { land(); return; }
+    jumpTl = gsap.timeline()
+      .to(veil,{autoAlpha:1,duration:.28,ease:'power2.in'})
+      .add(land)
+      .to(veil,{autoAlpha:0,duration:.5,ease:'power2.out'},'+=.08');
+  }
+
   $$('#subnav a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const h = a.getAttribute('href');
     if (h === '#') { if (open) setOpen(false); return; }   // CTAs: placeholder links
@@ -1696,17 +1719,7 @@ addEventListener('scroll', () => {
       const st = ScrollTrigger.getAll().find(s => s.pin === scene);
       y = st ? st.start + 2 : scene.getBoundingClientRect().top + scrollY - subH() + 1;
     }
-    // keep the main header tucked away while jumping, so it doesn't drop in
-    // over the section heading when the jump goes back up the page
-    if (t.id !== 'hero') {
-      setHdr(true); hdrLock = true;
-      const done = () => { hdrLock = false; lastY = scrollY; };
-      if (y < scrollY) requestAnimationFrame(() => requestAnimationFrame(done));
-      else { addEventListener('scrollend', done, {once:true}); setTimeout(done, 3000); }
-    }
-    const to = t.id === 'hero' ? 0 : y;
-    // going back up the page jumps straight there; going forward scrolls
-    scrollTo({top: to, behavior: reduce || to < scrollY ? 'instant' : 'smooth'});
+    jumpTo(t.id === 'hero' ? 0 : y, t.id !== 'hero');
   }));
 
   /* current-section label rolls to the new name */
