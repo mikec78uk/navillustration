@@ -300,6 +300,7 @@ body.hdr-hidden .subnav{top:0}
 .subnav.compact .sub-links{position:absolute;left:0;right:0;top:100%;height:auto;flex-direction:column;align-items:flex-start;gap:0;
   padding:12px 0 28px;background:var(--paper);overflow:visible;visibility:hidden;clip-path:inset(0 0 100% 0);
   box-shadow:0 24px 40px -24px rgba(0,0,0,.25)}
+.subnav.compact.up .sub-links{top:auto;bottom:100%;padding:28px 0 12px;box-shadow:0 -24px 40px -24px rgba(0,0,0,.25)}
 .subnav.compact .sub-links a{margin-left:var(--sub-indent);padding:12px 0;font-size:13px}
 .subnav.compact .sub-links a::after{bottom:6px}
 /* when the red CTA can't fit beside the current-section label, it moves into the dropdown */
@@ -1617,20 +1618,34 @@ addEventListener('scroll', () => {
     }
   }
 
+  // open towards whichever side has room: upwards when the bar sits low on the screen
+  function subDir(){
+    const r = bar.getBoundingClientRect(), need = list.offsetHeight, below = innerHeight - r.bottom;
+    bar.classList.toggle('up', below < need && r.top > below);
+  }
+  const subShut = () => bar.classList.contains('up') ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
+  // if the bar moves while open (it sticks to the top on scroll), flip the list to match
+  addEventListener('scroll', () => {
+    if (!open) return;
+    const was = bar.classList.contains('up'); subDir();
+    if (was !== bar.classList.contains('up')) gsap.set(list,{clipPath:'inset(0% 0 0% 0)'});
+  }, {passive:true});
   function setOpen(on, instant){
     if (openTl) { openTl.kill(); openTl = null; }
     open = on;
     bar.classList.toggle('open', on);
     toggle.setAttribute('aria-expanded', on);
     if (!isCompact() || instant) return;
+    if (on) subDir();
+    const up = bar.classList.contains('up');
     openTl = on
       ? gsap.timeline()
           .set(list,{visibility:'visible'})
-          .fromTo(list,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.55,ease:'power3.inOut'})
-          .fromTo(items,{autoAlpha:0,y:-10},{autoAlpha:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},.15)
+          .fromTo(list,{clipPath:subShut()},{clipPath:'inset(0% 0 0% 0)',duration:.55,ease:'power3.inOut'})
+          .fromTo(items,{autoAlpha:0,y:up ? 10 : -10},{autoAlpha:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},.15)
       : gsap.timeline()
           .to(items,{autoAlpha:0,duration:.2,ease:'power1.in'})
-          .to(list,{clipPath:'inset(0 0 100% 0)',duration:.4,ease:'power3.inOut'},.05)
+          .to(list,{clipPath:subShut(),duration:.4,ease:'power3.inOut'},.05)
           .set(list,{visibility:'hidden'});
   }
   toggle.addEventListener('click', () => setOpen(!open));

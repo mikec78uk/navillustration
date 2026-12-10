@@ -499,6 +499,8 @@ body.hdr-hidden .subnav{top:0}
   .sub-links{left:0;right:0;top:100%;bottom:auto;transform:none;flex-direction:column;align-items:flex-start;gap:0;
     padding:12px var(--pad-x) 28px;background:#fff;border-bottom:1px solid #efece6;visibility:hidden;clip-path:inset(0 0 100% 0);
     box-shadow:0 24px 40px -24px rgba(0,0,0,.25)}
+  .subnav.up .sub-links{top:auto;bottom:100%;padding:28px var(--pad-x) 12px;border-bottom:0;border-top:1px solid #efece6;
+    box-shadow:0 -24px 40px -24px rgba(0,0,0,.25)}
   .sub-links > a{height:auto;padding:12px 0}
   .sub-links > a::after{bottom:6px}
   .enq-btn{padding:0 14px;font-size:12px;height:40px}
@@ -1399,18 +1401,32 @@ function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
   const toggle = $('#subToggle'), cur = $('#subCurrent'), items = [...links, $('#subLinks .sub-cta-m')];
   const compact = matchMedia('(max-width:899px)');
   let open = false, openTl = null;
+  // open towards whichever side has room: upwards when the bar sits low on the screen
+  function subDir(){
+    const r = bar.getBoundingClientRect(), need = list.offsetHeight, below = innerHeight - r.bottom;
+    bar.classList.toggle('up', below < need && r.top > below);
+  }
+  const subShut = () => bar.classList.contains('up') ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)';
+  // if the bar moves while open (it sticks to the top on scroll), flip the list to match
+  addEventListener('scroll', () => {
+    if (!open) return;
+    const was = bar.classList.contains('up'); subDir();
+    if (was !== bar.classList.contains('up')) gsap.set(list,{clipPath:'inset(0% 0 0% 0)'});
+  }, {passive:true});
   function setOpen(on, instant){
     if (openTl) { openTl.kill(); openTl = null; }
     open = on; bar.classList.toggle('open', on); toggle.setAttribute('aria-expanded', on);
     if (on) closeDropdowns();
     if (!compact.matches) return;
-    if (instant) { gsap.set(list,{visibility:on ? 'visible' : 'hidden',clipPath:on ? 'inset(0% 0 0% 0)' : 'inset(0 0 100% 0)'}); return; }
+    if (on) subDir();
+    const up = bar.classList.contains('up');
+    if (instant) { gsap.set(list,{visibility:on ? 'visible' : 'hidden',clipPath:on ? 'inset(0% 0 0% 0)' : subShut()}); return; }
     openTl = on
       ? gsap.timeline().set(list,{visibility:'visible'})
-          .fromTo(list,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0% 0 0% 0)',duration:.55,ease:'power3.inOut'})
-          .fromTo(items,{autoAlpha:0,y:-10},{autoAlpha:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},.15)
+          .fromTo(list,{clipPath:subShut()},{clipPath:'inset(0% 0 0% 0)',duration:.55,ease:'power3.inOut'})
+          .fromTo(items,{autoAlpha:0,y:up ? 10 : -10},{autoAlpha:1,y:0,duration:.45,stagger:.04,ease:'power3.out'},.15)
       : gsap.timeline().to(items,{autoAlpha:0,duration:.2,ease:'power1.in'})
-          .to(list,{clipPath:'inset(0 0 100% 0)',duration:.4,ease:'power3.inOut'},.05).set(list,{visibility:'hidden'});
+          .to(list,{clipPath:subShut(),duration:.4,ease:'power3.inOut'},.05).set(list,{visibility:'hidden'});
   }
   toggle.addEventListener('click', () => setOpen(!open));
   document.addEventListener('click', e => { if (open && !bar.contains(e.target)) setOpen(false); });
