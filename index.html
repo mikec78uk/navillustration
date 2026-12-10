@@ -319,7 +319,6 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 .tx-stage{position:relative;z-index:2;height:100vh;overflow:hidden}
 /* features overlap the last screen of the transition and switch on as it ends,
    so the hand-over is seamless (same image, same place) */
-#features{margin-top:-100vh;z-index:3;visibility:hidden}
 .tx-bg,.tx-reveal{position:absolute;inset:0}
 .tx-bg img,.tx-reveal img{width:100%;height:100%;object-fit:cover;will-change:transform}
 .tx-reveal{clip-path:inset(50% 50% 50% 50%);will-change:clip-path}
@@ -331,7 +330,7 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 /* ---------- Features (pinned slides) ---------- */
 .features{position:relative;height:100vh;background:var(--dark);color:#fff;overflow:hidden}
 .fslide{position:absolute;inset:0}
-.fslide img{width:100%;height:100%;object-fit:cover}
+.fslide > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .f-intro{position:absolute;left:var(--pad-x);top:calc(var(--sub-h) + 48px);z-index:3;display:flex;flex-direction:column;gap:32px}
 .f-cap{position:absolute;left:var(--pad-x);bottom:64px;z-index:3;max-width:440px;display:flex;flex-direction:column;gap:16px}
 .f-cap .h2{font-size:clamp(24px,1.9vw,36px)}
@@ -339,6 +338,59 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 .f-count{position:absolute;right:var(--pad-x);bottom:64px;z-index:3;display:flex;align-items:center;gap:16px;font-size:12px;font-weight:700;letter-spacing:.1em;font-stretch:var(--f-wide)}
 .f-count .track{width:160px;height:2px;background:rgba(255,255,255,.25);position:relative}
 .f-count .track i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(.2)}
+
+/* ---------- Scenes: pinned sequences that step between states ---------- */
+/* a scene overlaps the last screen of its square transition and switches on as
+   that ends, so the hand-over is seamless (same image, same place) */
+.scene{position:relative;height:100vh;background:var(--dark);color:#fff;overflow:hidden;margin-top:-100vh;z-index:3;visibility:hidden}
+.f-caps{position:absolute;inset:0;z-index:3;pointer-events:none}
+.f-caps .f-cap{pointer-events:auto}
+.s-title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;z-index:2}
+.s-shade{position:absolute;left:0;right:0;bottom:0;height:55%;z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.62))}
+
+/* exterior: one photo, camera pushes in between states (Figma crop values) */
+.fslide.zoom{background:#2c2c2c}
+.zbox{position:absolute;inset:0;overflow:hidden;container-type:size}
+.zstage{position:absolute;left:50%;top:50%;width:max(100cqw,calc(100cqh * 16 / 9));height:max(100cqh,calc(100cqw * 9 / 16));translate:-50% -50%}
+.zimg{position:absolute;max-width:none;left:-7.71%;top:-29.81%;width:108.82%;height:174.17%}
+
+/* interior trims + colour swatches */
+.fslide > .trim + .trim{opacity:0}
+.swatches{position:absolute;right:var(--pad-x);bottom:64px;z-index:4;display:flex;flex-direction:column;
+  background:rgba(255,255,255,.2);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px)}
+.swatch{width:56px;height:56px;border:2px solid transparent;padding:0;cursor:pointer;transition:border-color .3s}
+.swatch.on{border-color:#f4f6f6}
+.swatch:not(.on):not(.na):hover{border-color:rgba(244,246,246,.55)}
+.swatch.na{cursor:not-allowed}
+
+/* performance: title frame blurs back, spec grid builds over it */
+.pscene{background:#111}
+.p-bg{position:absolute;inset:0}
+.p-bg img{width:100%;height:100%;object-fit:cover}
+.p-blur{position:absolute;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(35px);-webkit-backdrop-filter:blur(35px);opacity:0}
+.p-grid{position:absolute;left:50%;top:calc(var(--sub-h) + (100% - var(--sub-h)) / 2);translate:-50% -50%;z-index:3;
+  width:min(calc(100% - 2 * var(--pad-x)), calc((100vh - var(--sub-h) - 96px) * 1792 / 880));aspect-ratio:1792 / 880;
+  display:grid;grid-template-columns:880fr 424fr 424fr;grid-template-rows:1fr 1fr;gap:clamp(12px,1.67vw,32px)}
+.p-lrg{grid-row:span 2;position:relative;overflow:hidden;background:#2d2c2c}
+.p-lrg > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p-lrg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.p-spec{aspect-ratio:auto;background:#2d2c2c;padding:clamp(16px,1.67vw,32px)}
+.p-spec .num{font-size:clamp(40px,4.17vw,80px)}
+.p-spec .unit sup{font-size:.6em;vertical-align:.6em}
+.engine{position:absolute;inset:0;z-index:2}
+.eng-rings{position:absolute;left:50%;top:50%;width:45.5%;translate:-50% -50%;overflow:visible;pointer-events:none}
+.eng-rings circle{opacity:0;transform-box:fill-box;transform-origin:center}
+.eng-btn{position:absolute;left:50%;top:50%;width:22.7%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:0;padding:0;
+  background:rgba(0,0,0,.4);backdrop-filter:blur(27px);-webkit-backdrop-filter:blur(27px);color:#f4f6f6;cursor:pointer;
+  display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.eng-btn .octa{width:70%;height:70%;grid-area:1/1;transition:color .5s}
+.eng-prog{grid-area:1/1;width:calc(100% + 14px);height:calc(100% + 14px);rotate:-90deg;overflow:visible;pointer-events:none}
+.eng-prog circle{fill:none;stroke:#fb4146;stroke-width:2.5;stroke-dasharray:304.7;stroke-dashoffset:304.7}
+.engine.on .eng-btn .octa{color:#fb4146}
+.eng-label{position:absolute;left:50%;top:68.4%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;white-space:nowrap;pointer-events:none}
+.eng-label b{font-size:clamp(14px,1.25vw,24px);font-weight:700;text-transform:uppercase;line-height:1}
+.eng-label span{font-size:clamp(12px,.83vw,16px);color:#e7e9e9}
 
 /* ---------- Gallery (shared carousel) ---------- */
 .gal-track{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 var(--pad-x);scroll-padding:0 var(--pad-x)}
@@ -535,7 +587,22 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   .spec-val .unit{font-size:15px}
   .spec-lbl{font-size:12px}
   .f-intro{top:calc(var(--sub-h) + 28px);gap:20px}
-  .fslide img{position:absolute;left:0;top:20%;height:52%;object-fit:cover}
+  .fslide > img{position:absolute;left:0;top:20%;height:52%;object-fit:cover}
+  .fslide.zoom .zbox{top:20%;bottom:auto;height:52%}
+  .zstage{width:100cqw;height:calc(100cqw * 9 / 16)}
+  .iscene .fslide > img{top:0;height:100%}
+  .swatches{bottom:auto;top:calc(var(--sub-h) + 24px);flex-direction:row}
+  .swatch{width:40px;height:40px}
+  /* performance: not pinned on small screens; the grid stacks under the title frame */
+  .pscene{margin-top:0;visibility:visible;height:auto;padding:calc(var(--sub-h) + 24px) var(--pad-x) 48px}
+  .pscene .s-title{display:none}
+  .p-blur{opacity:1}
+  .p-grid{position:relative;left:auto;top:auto;translate:none;width:100%;aspect-ratio:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:12px}
+  .p-lrg{grid-column:span 2;grid-row:auto;aspect-ratio:1}
+  .p-spec{aspect-ratio:1}
+  .eng-btn{width:34%}
+  .eng-rings{width:68%}
+  .eng-label{top:72%}
   .f-cap{bottom:40px;right:var(--pad-x)}
   .f-count{bottom:auto;top:calc(var(--sub-h) + 28px);right:var(--pad-x)}
   .f-count .track{width:56px}
@@ -817,18 +884,28 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
       </div>
     </section>
 
-    <!-- features: pinned, slides advance with scroll -->
-    <section class="features" id="features">
+    <!-- features: pinned scene; scroll steps between 7 states (Figma "Exterior Section").
+         States 4-6 are one photo with the camera pushing in, not separate slides. -->
+    <section class="features scene" id="features" data-scene>
       <div class="f-intro">
         <h2 class="h2">Presence<br>with purpose</h2>
         <a class="link-cta" href="#"><span>Explore exterior</span><span class="arrow-box"><svg><use href="#i-arrow"/></svg></span></a>
       </div>
-      <div class="fslide"><img src="assets/nameplate/feat1.jpg" alt="Defender OCTA front" loading="lazy"><div class="f-cap"><h3 class="h2">Open mesh<br>cooling</h3><p class="body">Sharper geometric styling meets open-mesh engineering. The OCTA grille increases vital airflow, cooling the high-performance V8 engine it covers.</p></div></div>
-      <div class="fslide" style="background:#060606"><img src="assets/nameplate/feat2.jpg" alt="Defender OCTA headlights" loading="lazy"><div class="f-cap"><h3 class="h2">Tactical<br>lighting</h3><p class="body">Adaptive Matrix LED headlights with signature circular Daytime Running Light (DRL) illuminate the darkest routes.</p></div></div>
-      <div class="fslide"><img src="assets/nameplate/feat3.jpg" alt="Defender OCTA three-quarter view" loading="lazy"><div class="f-cap"><h3 class="h2">Command<br>the ground</h3><p class="body">Exclusive 20-inch multi-spoke wheels combine structural strength with bold design. Personalise your stance with a range of gloss and diamond finishes.</p></div></div>
-      <div class="fslide"><img src="assets/nameplate/feat4.jpg" alt="Defender OCTA side profile" loading="lazy"><div class="f-cap"><h3 class="h2">Continuous<br>airflow</h3><p class="body">Mirroring the front grille’s sharp open-mesh styling, the side fender intake completes OCTA’s cooling ecosystem.</p></div></div>
-      <div class="fslide"><img src="assets/nameplate/feat5.jpg" alt="Defender OCTA rear" loading="lazy"><div class="f-cap"><h3 class="h2">Take it all<br>with you</h3><p class="body">Room for all your kit with the new optional Tail Door Gear Carrier. Finished in Gloss Black with Defender script.</p></div></div>
-      <div class="f-count"><span id="fNum">01</span><span class="track"><i id="fBar"></i></span><span>05</span></div>
+      <div class="fslide" data-s="0"><img src="assets/nameplate/feat1.jpg" alt="Defender OCTA front" loading="lazy"></div>
+      <div class="fslide" data-s="1" style="background:#060606"><img src="assets/nameplate/feat2.jpg" alt="Defender OCTA headlights" loading="lazy"></div>
+      <div class="fslide" data-s="2"><img src="assets/nameplate/feat3.jpg" alt="Defender OCTA three-quarter view" loading="lazy"></div>
+      <div class="fslide zoom" data-s="3,4,5" data-zoom='[[-7.71,-29.81,108.82,174.17],[-1.22,-78.81,168.61,269.85],[-9,-131.72,207.55,332.19]]'>
+        <div class="zbox"><div class="zstage"><img class="zimg" src="assets/nameplate/side.webp" alt="Defender OCTA side profile" loading="lazy"></div></div>
+      </div>
+      <div class="fslide" data-s="6"><img src="assets/nameplate/feat5.jpg" alt="Defender OCTA rear" loading="lazy"></div>
+      <div class="f-caps">
+        <div class="f-cap" data-s="0"><h3 class="h2">Open mesh<br>cooling</h3><p class="body">Sharper geometric styling meets open-mesh engineering. The OCTA grille increases vital airflow, cooling the high-performance V8 engine it covers.</p></div>
+        <div class="f-cap" data-s="1"><h3 class="h2">Tactical<br>lighting</h3><p class="body">Adaptive Matrix LED headlights with signature circular Daytime Running Light (DRL) illuminate the darkest routes.</p></div>
+        <div class="f-cap" data-s="4"><h3 class="h2">Continuous<br>airflow</h3><p class="body">Mirroring the front grille’s sharp open-mesh styling, the side fender intake completes OCTA’s cooling ecosystem.</p></div>
+        <div class="f-cap" data-s="5"><h3 class="h2">Command<br>the ground</h3><p class="body">Exclusive 20-inch multi-spoke wheels combine structural strength with bold design. Personalise your stance with a range of gloss and diamond finishes.</p></div>
+        <div class="f-cap" data-s="6"><h3 class="h2">Take it all<br>with you</h3><p class="body">Room for all your kit with the new optional Tail Door Gear Carrier. Finished in Gloss Black with Defender script.</p></div>
+      </div>
+      <div class="f-count"><span class="f-num">01</span><span class="track"><i class="f-bar"></i></span><span>07</span></div>
     </section>
 
     <!-- gallery -->
@@ -852,6 +929,31 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
         <div class="tx-bg"><img src="assets/nameplate/t2-bg.jpg" alt="" loading="lazy"></div>
         <div class="tx-reveal"><img src="assets/nameplate/t2-reveal.jpg" alt="" loading="lazy"><h2 class="h1 tx-title">Interior</h2></div>
         <div class="tx-frame"></div>
+      </div>
+    </section>
+
+    <!-- interior: pinned scene (Figma "Interior Section"). State 0 matches the end
+         of the square transition exactly, so the hand-over is seamless. -->
+    <section class="scene iscene" id="intScene" data-scene>
+      <div class="fslide" data-s="0"><img src="assets/nameplate/t2-reveal.jpg" alt="Defender OCTA front seats" loading="lazy"><h2 class="h1 s-title">Interior</h2></div>
+      <div class="fslide" data-s="1"><img src="assets/nameplate/int-sound.jpg" alt="Performance seat with Body and Soul Seat technology" loading="lazy"></div>
+      <div class="fslide" data-s="2"><img src="assets/nameplate/int-rear.jpg" alt="Second-row seats" loading="lazy"></div>
+      <div class="fslide" data-s="3">
+        <img class="trim" data-trim="green" src="assets/nameplate/int-dash-green.jpg" alt="Dashboard and front seats in the green interior" loading="lazy">
+        <img class="trim" data-trim="tan" src="assets/nameplate/int-dash-tan.jpg" alt="Dashboard and front seats in the tan interior" loading="lazy">
+      </div>
+      <div class="s-shade"></div>
+      <div class="f-caps">
+        <div class="f-cap" data-s="1"><h3 class="h2">Feel the sound</h3><p class="body">Cutting-edge Body and Soul Seats (BASS) and next generation in-car vibro-acoustic technology deliver a multi-sensory audio experience through the SUBPAC™ platform.</p></div>
+        <div class="f-cap" data-s="2"><h3 class="h2">Carbon confidence</h3><p class="body">Comfortable no matter the terrain. Performance Seats with bolsters, headrests and matching second-row seats.</p></div>
+        <div class="f-cap" data-s="3" data-trim="green"><h3 class="h2">Dynamic details</h3><p class="body">Modern details throughout, including Moonlight Chrome switchgear. The steering wheel features translucent, edge-lit gear shift paddles.</p></div>
+        <div class="f-cap" data-s="3" data-trim="tan"><h3 class="h2">Explore the palette</h3><p class="body">Four curated interior colour ways created to complement the OCTA’s rugged exterior. Defender OCTA Black features an exclusive Ebony cabin complete with bespoke graphic embellishments.</p></div>
+      </div>
+      <div class="swatches" data-s="3" role="group" aria-label="Interior colour">
+        <button class="swatch" data-trim="green" style="background:#4c5042" aria-label="Green interior"></button>
+        <button class="swatch" data-trim="tan" style="background:#a8644d" aria-label="Tan interior"></button>
+        <button class="swatch na" style="background:#262626" aria-label="Ebony interior (imagery to follow)" aria-disabled="true" title="Imagery to follow"></button>
+        <button class="swatch na" style="background:#c0bdbd" aria-label="Light interior (imagery to follow)" aria-disabled="true" title="Imagery to follow"></button>
       </div>
     </section>
   </div>
@@ -890,6 +992,35 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
         <div class="tx-bg"><img src="assets/nameplate/t3-bg.jpg" alt="" loading="lazy"></div>
         <div class="tx-reveal"><img src="assets/nameplate/t3-reveal.jpg" alt="" loading="lazy"><h2 class="h1 tx-title">Performance</h2></div>
         <div class="tx-frame"></div>
+      </div>
+    </section>
+
+    <!-- performance: pinned scene (Figma "Performance section"). The title frame
+         blurs back and the spec grid builds over it; press and hold to start the engine. -->
+    <section class="scene pscene" id="perfScene">
+      <div class="p-bg"><img src="assets/nameplate/t3-reveal.jpg" alt="" loading="lazy"></div>
+      <div class="p-blur"></div>
+      <h2 class="h1 s-title">Performance</h2>
+      <div class="p-grid">
+        <div class="p-lrg">
+          <img src="assets/nameplate/perf-engine.jpg" alt="Defender OCTA front wheel arch" loading="lazy">
+          <div class="engine" id="engine">
+            <svg class="eng-rings" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+              <circle cx="200" cy="200" r="98" stroke="#fb4146" stroke-width="4" data-op=".9"/>
+              <circle cx="200" cy="200" r="139" stroke="#fb4146" stroke-width="2" data-op=".6"/>
+              <circle cx="200" cy="200" r="199.5" stroke="#fb4146" stroke-width="1" data-op=".4"/>
+            </svg>
+            <button class="eng-btn" type="button" aria-pressed="false" aria-label="Start engine: press and hold">
+              <svg class="eng-prog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/></svg>
+              <svg class="octa" viewBox="0 0 140 140" aria-hidden="true"><path fill="currentColor" d="M70 0C31.34 0 0 31.34 0 70s31.34 70 70 70 70-31.34 70-70S108.66 0 70 0Zm0 122.5L17.5 70 70 17.5 122.5 70 70 122.5Z"/></svg>
+            </button>
+            <div class="eng-label" aria-hidden="true"><b>Start engine</b><span>Press and hold</span></div>
+          </div>
+        </div>
+        <a class="spec p-spec" href="#"><span class="spec-top"><span>Performance</span><svg><use href="#i-arrow"/></svg></span><span><span class="spec-val"><span class="num" data-count="155">155</span><span class="unit">Mph<sup>+</sup></span></span><span class="spec-lbl">Top speed</span></span></a>
+        <a class="spec p-spec" href="#"><span class="spec-top"><span>Performance</span><svg><use href="#i-arrow"/></svg></span><span><span class="spec-val"><span class="num" data-count="3.8" data-dec="1">3.8</span><span class="unit">Sec</span></span><span class="spec-lbl">Acceleration 0 - 60mph</span></span></a>
+        <a class="spec p-spec" href="#"><span class="spec-top"><span>Powertrain</span><svg><use href="#i-arrow"/></svg></span><span><span class="spec-val"><span class="num" data-count="750">750</span><span class="unit">Nm</span></span><span class="spec-lbl">Maximum torque</span></span></a>
+        <a class="spec p-spec" href="#"><span class="spec-top"><span>Powertrain</span><svg><use href="#i-arrow"/></svg></span><span><span class="spec-val"><span class="num" data-count="537">537</span><span class="unit">HP</span></span><span class="spec-lbl">Maximum power</span></span></a>
       </div>
     </section>
 
@@ -1103,7 +1234,7 @@ flat.forEach(m => { if (m.img) { const i = new Image(); i.src = m.img; } });
 /* ==================================================================
    Motion helpers
 ================================================================== */
-const $ = s => document.querySelector(s);
+const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduce) gsap.globalTimeline.timeScale(25);
@@ -1593,49 +1724,121 @@ $$('.tx').forEach(tx => {
   tl.to({}, {duration:.25});   // brief hold on the revealed frame before moving on
 });
 
-/* ---- features: pinned; scroll moves between states, each change plays as
-        a timed transition rather than being scrubbed with the scrollbar ---- */
-{
-  const sec = $('#features'), slides = $$('.fslide', sec), n = slides.length;
-  const intro = $('.f-intro', sec), count = $('.f-count', sec);
-  const num = $('#fNum'), fbar = $('#fBar');
-  const cap = i => slides[i].querySelector('.f-cap');
+/* ---- scenes (exterior features, interior): pinned; scroll moves between
+        states, each change plays as a timed transition rather than being
+        scrubbed with the scrollbar ---- */
+function scene(sec, opts = {}){
+  const intro = opts.intro || null;
+  const layers = $$('.fslide', sec), caps = $$('.f-cap', sec);
+  const statesOf = el => el.dataset.s.split(',').map(Number);
+  const n = Math.max(...layers.flatMap(statesOf)) + 1;
+  const layerOf = i => layers.find(l => statesOf(l).includes(i));
+  // a state can have one caption per trim; the selected trim decides which shows
+  const capOf = i => caps.find(c => statesOf(c).includes(i) && (!c.dataset.trim || c.dataset.trim === trim)) || null;
+  const count = $('.f-count', sec), num = count && $('.f-num', count), bar = count && $('.f-bar', count);
+  const shade = $('.s-shade', sec), sw = $('.swatches', sec);
+  const swStates = sw ? statesOf(sw) : [];
   let cur = 0, shown = false;
 
-  gsap.set(slides.slice(1),{autoAlpha:0});
-  gsap.set([intro, count, ...slides.map((s,i) => cap(i))],{autoAlpha:0});
-  gsap.set(fbar,{scaleX:1 / n});
+  gsap.set(layers.filter(l => l !== layerOf(0)),{autoAlpha:0});
+  gsap.set([intro, count, sw, shade, ...caps].filter(Boolean),{autoAlpha:0});
+  if (bar) gsap.set(bar,{scaleX:1 / n});
 
-  // text arrives once the section is on screen, and leaves if you scroll back up
+  /* camera moves inside one photo (exterior side profile) */
+  const zoomOf = (layer, i) => {
+    if (!layer.dataset.zoom) return null;
+    return JSON.parse(layer.dataset.zoom)[statesOf(layer).indexOf(i)];
+  };
+  const setZoom = (layer, i, dur) => {
+    const z = zoomOf(layer, i); if (!z) return;
+    const v = {left:z[0] + '%', top:z[1] + '%', width:z[2] + '%', height:z[3] + '%'};
+    const img = $('.zimg', layer);
+    gsap.killTweensOf(img);
+    dur ? gsap.to(img,{...v,duration:dur,ease:'power3.inOut'}) : gsap.set(img,v);
+  };
+
+  /* interior trims: swatches crossfade the photo without changing the state */
+  const trims = $$('.trim', sec);
+  let trim = trims[0] && trims[0].dataset.trim;
+  const setTrim = name => {
+    if (!trims.length || !name) return;
+    trims.forEach(t => {
+      const on = t.dataset.trim === name;
+      gsap.set(t,{zIndex:on ? 1 : 0});
+      gsap.to(t,{opacity:on ? 1 : 0,duration:on ? .8 : .8,delay:on ? 0 : .25,ease:'power2.inOut'});
+    });
+    if (sw) $$('.swatch', sw).forEach(b => {
+      b.classList.toggle('on', b.dataset.trim === name);
+      if (b.dataset.trim) b.setAttribute('aria-pressed', b.dataset.trim === name);
+    });
+    const prevCap = capOf(cur);
+    trim = name;
+    const nextCap = capOf(cur);
+    if (shown && prevCap !== nextCap) {
+      if (prevCap) { gsap.killTweensOf(prevCap); gsap.to(prevCap,{autoAlpha:0,y:-16,duration:.35,ease:'power2.in'}); }
+      if (nextCap) { gsap.killTweensOf(nextCap); gsap.fromTo(nextCap,{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:.7,delay:.3,ease:'power3.out'}); }
+    }
+  };
+  if (sw) {
+    setTrim(trim);
+    $$('.swatch[data-trim]', sw).forEach(b => b.addEventListener('click', () => { if (b.dataset.trim !== trim) setTrim(b.dataset.trim); }));
+  }
+
   const showText = on => {
     shown = on;
-    gsap.killTweensOf([intro, count, cap(cur)]);
+    const c = capOf(cur);
+    gsap.killTweensOf([intro, count, sw, shade, c].filter(Boolean));
     if (on) {
       const tl = gsap.timeline();
-      if (cur === 0) tl.fromTo(intro,{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.8,ease:'power3.out'},0);
-      tl.fromTo(cap(cur),{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.8,ease:'power3.out'},.15)
-        .fromTo(count,{autoAlpha:0},{autoAlpha:1,duration:.6},.3);
+      if (intro && cur === 0) tl.fromTo(intro,{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.8,ease:'power3.out'},0);
+      if (c) tl.fromTo(c,{autoAlpha:0,y:30},{autoAlpha:1,y:0,duration:.8,ease:'power3.out'},.15);
+      if (shade && c) tl.to(shade,{autoAlpha:1,duration:.6},0);
+      if (sw && swStates.includes(cur)) tl.to(sw,{autoAlpha:1,duration:.6},.3);
+      if (count) tl.fromTo(count,{autoAlpha:0},{autoAlpha:1,duration:.6},.3);
     } else {
-      gsap.to([intro, count, cap(cur)],{autoAlpha:0,duration:.3});
+      gsap.to([intro, count, sw, shade, c].filter(Boolean),{autoAlpha:0,duration:.3});
     }
   };
 
   const goTo = i => {
     if (i === cur) return;
     const prev = cur, dir = i > prev ? 1 : -1; cur = i;
-    const from = slides[prev], to = slides[i];
-    gsap.killTweensOf([from, to, from.querySelector('img'), to.querySelector('img'), cap(prev), cap(i), intro]);
-    slides.forEach((s,k) => gsap.set(s,{zIndex:k === i ? 2 : k === prev ? 1 : 0}));
-    slides.forEach((s,k) => { if (k !== i && k !== prev) gsap.set([s, cap(k)],{autoAlpha:0}); });
-    // outgoing text lifts away, then the new slide crossfades in with a slow settle
-    gsap.to(cap(prev),{autoAlpha:0,y:-24 * dir,duration:.35,ease:'power2.in'});
-    gsap.to(intro,{autoAlpha:i === 0 && shown ? 1 : 0,y:i === 0 ? 0 : -30,duration:i === 0 ? .7 : .35,delay:i === 0 ? .35 : 0,ease:'power2.inOut'});
-    gsap.fromTo(to,{autoAlpha:0},{autoAlpha:1,duration:.9,ease:'power2.inOut',delay:.15,
-      onComplete:() => gsap.set(from,{autoAlpha:0})});
-    gsap.fromTo(to.querySelector('img'),{scale:1.08},{scale:1,duration:1.4,ease:'power3.out',delay:.15});
-    if (shown) gsap.fromTo(cap(i),{autoAlpha:0,y:30 * dir},{autoAlpha:1,y:0,duration:.7,ease:'power3.out',delay:.55});
-    num.textContent = String(i + 1).padStart(2,'0');
-    gsap.to(fbar,{scaleX:(i + 1) / n,duration:.6,ease:'power2.out'});
+    const fromL = layerOf(prev), toL = layerOf(i);
+    const pc = capOf(prev), nc = capOf(i);
+    const newLayer = fromL !== toL;
+
+    if (pc && pc !== nc) { gsap.killTweensOf(pc); gsap.to(pc,{autoAlpha:0,y:-24 * dir,duration:.35,ease:'power2.in'}); }
+    if (intro) {
+      gsap.killTweensOf(intro);
+      gsap.to(intro,{autoAlpha:i === 0 && shown ? 1 : 0,y:i === 0 ? 0 : -30,duration:i === 0 ? .7 : .35,delay:i === 0 ? .35 : 0,ease:'power2.inOut'});
+    }
+
+    if (newLayer) {
+      // the new photo crossfades in with a slow settle
+      gsap.killTweensOf([fromL, toL]);
+      layers.forEach(l => gsap.set(l,{zIndex:l === toL ? 2 : l === fromL ? 1 : 0}));
+      layers.forEach(l => { if (l !== toL && l !== fromL) gsap.set(l,{autoAlpha:0}); });
+      setZoom(toL, i, 0);
+      gsap.fromTo(toL,{autoAlpha:0},{autoAlpha:1,duration:.9,ease:'power2.inOut',delay:.15,
+        onComplete:() => gsap.set(fromL,{autoAlpha:0})});
+      const settle = toL.querySelector('.zbox') || $$(':scope > img', toL);
+      gsap.fromTo(settle,{scale:1.08},{scale:1,duration:1.4,ease:'power3.out',delay:.15});
+    } else {
+      // same photo: the camera moves to the next framing
+      setZoom(toL, i, 1.3);
+    }
+
+    if (nc && nc !== pc && shown) {
+      gsap.killTweensOf(nc);
+      gsap.fromTo(nc,{autoAlpha:0,y:30 * dir},{autoAlpha:1,y:0,duration:.7,ease:'power3.out',delay:newLayer ? .55 : .6});
+    }
+    if (shade) gsap.to(shade,{autoAlpha:shown && nc ? 1 : 0,duration:.6,delay:nc ? .2 : 0});
+    if (sw) {
+      const on = shown && swStates.includes(i);
+      gsap.to(sw,{autoAlpha:on ? 1 : 0,duration:.5,delay:on ? .5 : 0});
+    }
+    if (num) num.textContent = String(i + 1).padStart(2,'0');
+    if (bar) gsap.to(bar,{scaleX:(i + 1) / n,duration:.6,ease:'power2.out'});
   };
 
   ScrollTrigger.create({trigger:sec,start:'top top',
@@ -1643,6 +1846,113 @@ $$('.tx').forEach(tx => {
     onLeaveBack:() => { gsap.set(sec,{visibility:'hidden'}); showText(false); }});
   ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (n - .3),pin:true,
     onUpdate(self){ goTo(Math.min(n - 1, Math.floor(self.progress * n * .999))); }});
+}
+scene($('#features'),{intro:$('#features .f-intro')});
+scene($('#intScene'));
+
+/* ---- performance: title frame blurs back and the spec grid builds over it ---- */
+{
+  const sec = $('#perfScene'), title = $('.s-title', sec), blur = $('.p-blur', sec);
+  const tiles = $$('.p-grid > *', sec), nums = $$('.num[data-count]', sec);
+  const countUp = () => nums.forEach(el => {
+    const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), o = {v:0};
+    gsap.killTweensOf(o);
+    gsap.to(o,{v:to,duration:1.6,ease:'power2.out',delay:.35,onUpdate:() => { el.textContent = o.v.toFixed(dec); }});
+  });
+  gsap.matchMedia().add({desk:'(min-width: 900px)', mob:'(max-width: 899px)'}, ctx => {
+    if (ctx.conditions.desk) {
+      gsap.set(sec,{visibility:'hidden'});
+      gsap.set(blur,{autoAlpha:0}); gsap.set(title,{autoAlpha:1});
+      gsap.set(tiles,{autoAlpha:0,y:40});
+      nums.forEach(el => { el.textContent = (0).toFixed(+(el.dataset.dec || 0)); });
+      let state = 0;
+      const show = s => {
+        if (s === state) return; state = s;
+        gsap.killTweensOf([title, blur, ...tiles]);
+        if (s) {
+          gsap.to(title,{autoAlpha:0,y:-30,duration:.45,ease:'power2.in'});
+          gsap.to(blur,{autoAlpha:1,duration:.9,ease:'power2.inOut'});
+          gsap.to(tiles,{autoAlpha:1,y:0,duration:.8,stagger:.08,ease:'power3.out',delay:.25});
+          countUp();
+        } else {
+          gsap.to(tiles,{autoAlpha:0,y:40,duration:.4,stagger:.04,ease:'power2.in'});
+          gsap.to(blur,{autoAlpha:0,duration:.8,ease:'power2.inOut',delay:.15});
+          gsap.to(title,{autoAlpha:1,y:0,duration:.7,ease:'power3.out',delay:.35});
+        }
+      };
+      ScrollTrigger.create({trigger:sec,start:'top top',
+        onEnter:() => gsap.set(sec,{visibility:'visible'}),
+        onLeaveBack:() => gsap.set(sec,{visibility:'hidden'})});
+      ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * 1.6,pin:true,
+        onUpdate(self){ show(self.progress > .3 ? 1 : 0); }});
+    } else {
+      gsap.set(tiles,{autoAlpha:0,y:30});
+      ScrollTrigger.create({trigger:$('.p-grid', sec),start:'top 80%',once:true,onEnter:() => {
+        gsap.to(tiles,{autoAlpha:1,y:0,duration:.8,stagger:.08,ease:'power3.out'});
+        nums.forEach(el => { el.textContent = (0).toFixed(+(el.dataset.dec || 0)); });
+        countUp();
+      }});
+    }
+    ScrollTrigger.sort(); ScrollTrigger.refresh();
+  });
+}
+
+/* ---- start engine: press and hold the OCTA button ---- */
+{
+  const eng = $('#engine'), btn = $('.eng-btn', eng), octa = $('.octa', btn);
+  const ring = $('.eng-prog circle', btn), label = $('.eng-label', eng);
+  const rings = $$('.eng-rings circle', eng), photo = $('.p-lrg > img');
+  const C = 2 * Math.PI * 48.5, HOLD = 1.1;
+  const prog = {p:0};
+  const draw = () => { ring.style.strokeDashoffset = C * (1 - prog.p); };
+  let started = false, fillTw = null, pulse = null;
+  ring.style.strokeDasharray = C; draw();
+
+  const start = () => {
+    started = true;
+    eng.classList.add('on');
+    btn.setAttribute('aria-pressed','true');
+    btn.setAttribute('aria-label','Engine running: press to stop');
+    gsap.to(label,{autoAlpha:0,y:10,duration:.4});
+    gsap.to(prog,{p:0,duration:.5,delay:.25,ease:'power2.inOut',onUpdate:draw});
+    gsap.fromTo(octa,{scale:.9},{scale:1,duration:.9,ease:'elastic.out(1,.35)'});
+    // the car turns over: a short shudder in the photo
+    gsap.fromTo(photo,{x:0,y:0},{x:'random(-4,4)',y:'random(-2,2)',duration:.05,repeat:11,yoyo:true,ease:'none',
+      onComplete:() => gsap.to(photo,{x:0,y:0,duration:.2})});
+    // sound rings ripple out while the engine runs
+    pulse = gsap.timeline({repeat:-1});
+    rings.forEach((c,k) => {
+      pulse.fromTo(c,{scale:.82,opacity:0},{scale:1,opacity:+c.dataset.op,duration:.55,ease:'sine.out'},k * .16)
+           .to(c,{scale:1.06,opacity:0,duration:.7,ease:'sine.in'},k * .16 + .55);
+    });
+  };
+  const stop = () => {
+    started = false;
+    eng.classList.remove('on');
+    btn.setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-label','Start engine: press and hold');
+    if (pulse) { pulse.kill(); pulse = null; }
+    gsap.to(rings,{opacity:0,scale:.9,duration:.4});
+    gsap.to(label,{autoAlpha:1,y:0,duration:.5,delay:.2});
+  };
+  const press = e => {
+    if (e) e.preventDefault();
+    if (started) { stop(); return; }
+    if (fillTw) fillTw.kill();
+    fillTw = gsap.to(prog,{p:1,duration:HOLD * (1 - prog.p),ease:'none',onUpdate:draw,onComplete:start});
+    gsap.to(octa,{scale:.9,duration:HOLD,ease:'power1.out'});
+  };
+  const release = () => {
+    if (started || !fillTw || !fillTw.isActive()) return;
+    fillTw.kill();
+    fillTw = gsap.to(prog,{p:0,duration:.35,ease:'power2.out',onUpdate:draw});
+    gsap.to(octa,{scale:1,duration:.5,ease:'back.out(3)'});
+  };
+  btn.addEventListener('pointerdown', press);
+  ['pointerup','pointerleave','pointercancel'].forEach(t => btn.addEventListener(t, release));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
 }
 
 /* ---- end video: gentle parallax + lock-up scale ---- */
