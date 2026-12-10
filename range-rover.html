@@ -144,22 +144,20 @@ body.hdr-hidden .hdr{transform:translateY(-100%)}
 
 /* model detail (Bentley-style layered composition) */
 .ml{background:var(--cream)}
-/* two columns: a narrow text column, and an image column with the
-   lifestyle shot stacked over the car, on one grid of 40px margins */
-.ml{--ml-m:40px;--ml-t:clamp(190px,24%,250px)}
-.ml-text{position:absolute;left:var(--ml-m);top:var(--ml-m);width:var(--ml-t);display:flex;flex-direction:column;gap:16px;z-index:4}
-.ml-name{font-size:clamp(22px,1.6vw,30px);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
+/* model detail: name, fuel and copy across the top, a rule, then Explore with
+   the actions in one row; the car and an interior shot stack below, filling the rest */
+.ml{display:flex;flex-direction:column;gap:32px;padding:48px 40px 40px}
+.ml-top{display:flex;flex-direction:column;gap:24px}
+.ml-info{display:flex;flex-direction:column;gap:16px}
+.ml-name{font-size:clamp(24px,1.8vw,34px);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.1}
 .ml-fuel{color:var(--g600)}
-.ml-desc{font-size:15px;line-height:22px;color:var(--g700)}
-.ml-price{font-size:14px;color:var(--g600)}
-.ml-text .btn{align-self:flex-start;margin-top:8px}
-.ml-acts{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.ml-desc{font-size:15px;line-height:22px;color:var(--g700);max-width:72ch}
+.ml-cta{display:flex;align-items:center;flex-wrap:wrap;gap:16px 40px;padding-top:24px;border-top:1px solid var(--line)}
+.ml-acts{display:flex;flex-wrap:wrap;gap:16px 32px}
 .ml-acts a{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
 .ml-acts svg{width:16px;height:16px}
-.ml-media{position:absolute;top:var(--ml-m);right:var(--ml-m);bottom:var(--ml-m);left:calc(var(--ml-m) * 2 + var(--ml-t));
-  display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px}
-.ml-front{aspect-ratio:3/2}
-.ml-bg,.ml-front{position:relative;overflow:hidden;min-height:0}
+.ml-media{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.ml-bg,.ml-front{position:relative;overflow:hidden;height:100%}
 .ml-bg img,.ml-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* ------------------------------------------------------------------
@@ -1091,21 +1089,24 @@ function setL3(spec, first){
     const m = byId[spec.model];
     L.classList.add('ml');
     L.innerHTML = `
-      <div class="ml-media">
-        <div class="ml-bg"><img src="${A(m.bg)}" alt=""></div>
-        <div class="ml-front"><img src="${A(m.front)}" alt="${m.name}"></div>
-      </div>
-      <div class="ml-text">
-        <h3 class="ml-name">${m.name}</h3>
-        <p class="ml-fuel lbl-s">${m.fuel}</p>
-        <p class="ml-desc">${m.desc}</p>
-        <p class="ml-price">${m.price}</p>
-        <a class="btn solid" href="#"><span>Explore</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
-        <div class="ml-acts">
-          <a href="#"><svg><use href="#i-build"/></svg>Build your own</a>
-          <a href="#"><svg><use href="#i-wheel"/></svg>Book a test drive</a>
-          <a href="#"><svg><use href="#i-pin"/></svg>Find a retailer</a>
+      <div class="ml-top">
+        <div class="ml-info">
+          <h3 class="ml-name">${m.name}</h3>
+          <p class="ml-fuel lbl-s">${m.fuel}</p>
+          <p class="ml-desc">${m.desc}</p>
         </div>
+        <div class="ml-cta">
+          <a class="btn solid" href="#"><span>Explore</span><span class="arr"><svg><use href="#i-arr"/></svg></span></a>
+          <div class="ml-acts">
+            <a href="#"><svg><use href="#i-build"/></svg>Build your own</a>
+            <a href="#"><svg><use href="#i-wheel"/></svg>Book a test drive</a>
+            <a href="#"><svg><use href="#i-pin"/></svg>Find a retailer</a>
+          </div>
+        </div>
+      </div>
+      <div class="ml-media">
+        <div class="ml-front"><img src="${A(m.front)}" alt="${m.name}"></div>
+        <div class="ml-bg"><img src="${A(m.bg)}" alt=""></div>
       </div>`;
     l3.appendChild(L);
     $$('a', L).forEach(a => a.addEventListener('click', e => e.preventDefault()));
@@ -1116,7 +1117,7 @@ function setL3(spec, first){
     gsap.fromTo(L,{autoAlpha:0},{autoAlpha:1,duration:1,ease:EASE,delay:d,onComplete:() => { layers.forEach(o => o.remove()); film.pause(); }});
     gsap.fromTo($('.ml-front', L),{x:-65},{x:0,duration:1,ease:EASE,delay:d});
     gsap.fromTo($('.ml-bg', L),{x:40},{x:0,duration:1,ease:EASE,delay:d});
-    gsap.fromTo($$('.ml-text > *', L),{y:12},{y:0,duration:1,ease:EASE,stagger:.04,delay:d});
+    gsap.fromTo($$('.ml-info > *, .ml-cta > *', L),{y:12},{y:0,duration:1,ease:EASE,stagger:.04,delay:d});
   }
 }
 
