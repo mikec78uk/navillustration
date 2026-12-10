@@ -1543,7 +1543,7 @@ mq.addEventListener('change', () => {
 gsap.registerPlugin(ScrollTrigger);
 
 /* ---- header: hide on scroll down, slide back in on scroll up ---- */
-let hdrHidden = false, lastY = scrollY;
+let hdrHidden = false, lastY = scrollY, hdrLock = false;
 function setHdr(hide){
   if (hide === hdrHidden) return;
   hdrHidden = hide;
@@ -1551,6 +1551,7 @@ function setHdr(hide){
 }
 addEventListener('scroll', () => {
   if (open) return;
+  if (hdrLock) { lastY = scrollY; return; }   // section-bar jump in progress
   const y = scrollY, dy = y - lastY;
   if (Math.abs(dy) < 6) return;
   setHdr(dy > 0 && y > 120);
@@ -1687,8 +1688,25 @@ addEventListener('scroll', () => {
     const t = $(h); if (!t) return;
     e.preventDefault();
     if (open) setOpen(false);
-    const y = t.getBoundingClientRect().top + scrollY - (t.id === 'hero' ? 0 : subH()) + 1;
-    scrollTo({top: t.id === 'hero' ? 0 : y, behavior: reduce ? 'auto' : 'smooth'});
+    let y = t.getBoundingClientRect().top + scrollY - (t.id === 'hero' ? 0 : subH()) + 1;
+    // sections that open with a square transition: land on the first slide
+    // after it (the start of the pinned scene), not on the image it reveals from
+    const scene = t.querySelector('.scene');
+    if (scene) {
+      const st = ScrollTrigger.getAll().find(s => s.pin === scene);
+      y = st ? st.start + 2 : scene.getBoundingClientRect().top + scrollY - subH() + 1;
+    }
+    // keep the main header tucked away while jumping, so it doesn't drop in
+    // over the section heading when the jump goes back up the page
+    if (t.id !== 'hero') {
+      setHdr(true); hdrLock = true;
+      const done = () => { hdrLock = false; lastY = scrollY; };
+      if (y < scrollY) requestAnimationFrame(() => requestAnimationFrame(done));
+      else { addEventListener('scrollend', done, {once:true}); setTimeout(done, 3000); }
+    }
+    const to = t.id === 'hero' ? 0 : y;
+    // going back up the page jumps straight there; going forward scrolls
+    scrollTo({top: to, behavior: reduce || to < scrollY ? 'instant' : 'smooth'});
   }));
 
   /* current-section label rolls to the new name */
