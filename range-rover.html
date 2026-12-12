@@ -606,6 +606,18 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
   .st-text .h3{font-size:clamp(22px,4.6cqw,32px)}
   .st-text .body{font-size:clamp(14px,2.3cqw,16px);line-height:1.5}
 }
+/* gallery, phones: a native swipe strip. Tall images, the next one peeking in,
+   snapping one at a time; the progress bar fills as you go */
+@media (max-width:599px){
+  .gal-track{height:auto;margin:0 calc(var(--pad-x) * -1);padding:0 var(--pad-x);gap:12px;
+    overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad-x);
+    scrollbar-width:none;touch-action:auto;cursor:auto}
+  .gal-track::-webkit-scrollbar{display:none}
+  .gal-track .gs{width:84vw !important;margin:0 !important;height:auto;aspect-ratio:2/3;scroll-snap-align:start}
+  .gal-track .gs img{width:100% !important}
+  .gal-ctrl{justify-content:flex-start;gap:28px;margin-top:28px}
+  .gal-ctrl .slider{flex:1;width:auto}
+}
 @media (prefers-reduced-motion: reduce){.hdr,.subnav,.btn::before,.t-item::after,.u-link,.link{transition:none}}
 </style>
 </head>
@@ -1652,11 +1664,29 @@ ScrollTrigger.matchMedia({
   const track = $('#galTrack'), slides = $$('.gs', track), thumb = $('#galThumb');
   const n = slides.length;
   const FR_D = [0.7467, 0.1557, 0.0709];   // Figma: 1338 / 279 / 127 of 1792
-  const FR_M = [0.86, 0.1, 0.04];          // phones: the main image takes most of the width
   const phone = matchMedia('(max-width:599px)');
-  let cur = 0, GAP = 24, FR = FR_D;
+  let cur = 0;
+  const GAP = 24, FR = FR_D;
+  const strip = () => phone.matches;   // phones: native scroll strip
+  function stripState(){
+    const step = slides[1].offsetLeft - slides[0].offsetLeft;
+    cur = Math.max(0, Math.min(n - 1, Math.round(track.scrollLeft / step)));
+    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) cur = n - 1;
+    gsap.to(thumb,{left:0,width:((cur + 1) * 100 / n) + '%',duration:.5,ease:'power3.out'});
+    $('#galPrev').disabled = cur === 0; $('#galNext').disabled = cur === n - 1;
+  }
+  function stripGo(i){
+    i = Math.max(0, Math.min(n - 1, i));
+    track.scrollTo({left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth'});
+  }
+  track.addEventListener('scroll', () => { if (strip()) stripState(); }, {passive:true});
   function layout(animate){
-    GAP = phone.matches ? 10 : 24; FR = phone.matches ? FR_M : FR_D;
+    if (strip()) {
+      gsap.killTweensOf([track, ...slides]);
+      gsap.set([track, ...slides, ...$$('img', track)],{clearProps:'width,marginRight,transform'});
+      stripState(); return;
+    }
+    track.scrollLeft = 0;
     const W = track.clientWidth;
     slides.forEach((s,j) => {
       const k = j - cur;
@@ -1668,11 +1698,12 @@ ScrollTrigger.matchMedia({
     gsap.to(thumb,{width:(100 / n) + '%',left:(cur * 100 / n) + '%',duration:animate ? .8 : 0,ease:'power3.inOut'});
     $('#galPrev').disabled = cur === 0; $('#galNext').disabled = cur === n - 1;
   }
-  const next = () => { if (cur < n - 1) { cur++; layout(true); return true; } };
-  const prev = () => { if (cur > 0) { cur--; layout(true); return true; } };
+  const next = () => { if (strip()) return stripGo(cur + 1); if (cur < n - 1) { cur++; layout(true); return true; } };
+  const prev = () => { if (strip()) return stripGo(cur - 1); if (cur > 0) { cur--; layout(true); return true; } };
   $('#galNext').addEventListener('click', next);
   $('#galPrev').addEventListener('click', prev);
   addEventListener('resize', () => layout(false));
+  phone.addEventListener('change', () => layout(false));
   layout(false);
 
   /* swipe / drag: the track follows the finger (or mouse) a little, and a
@@ -1681,7 +1712,7 @@ ScrollTrigger.matchMedia({
   $$('img', track).forEach(i => { i.draggable = false; });
   let sx = 0, sy = 0, st = 0, dx = 0, drag = null;   // drag: null | 'x' | 'y'
   track.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (strip() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     sx = e.clientX; sy = e.clientY; st = performance.now(); dx = 0; drag = 'pending';
     track.classList.add('grabbing');
   });
@@ -1714,7 +1745,7 @@ ScrollTrigger.matchMedia({
   // trackpad: a sideways two-finger swipe moves one image per gesture
   let acc = 0, coolUntil = 0, idle = null;
   track.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (strip() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
     clearTimeout(idle); idle = setTimeout(() => { acc = 0; }, 180);
     if (performance.now() < coolUntil) return;
