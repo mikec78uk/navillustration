@@ -169,11 +169,13 @@ main{padding-top:var(--hdr-h);overflow-x:clip}
 .wrap{padding-left:var(--pad-x);padding-right:var(--pad-x)}
 
 /* hero: quote with a hint of the film below the fold; scrolling opens it up */
-.rh{position:relative;height:calc(100svh - var(--hdr-h));min-height:560px;background:var(--cream);overflow:hidden}
-.rh-intro{position:absolute;left:50%;top:calc(43% - 20px);transform:translate(-50%,-50%);width:min(1100px,90vw);text-align:center;display:flex;flex-direction:column;gap:24px}
+/* full screen tall, so the opened film fills the screen once the header slides away;
+   the opening view (quote + peek of film) still sits within the space under the header */
+.rh{position:relative;height:100svh;min-height:calc(560px + var(--hdr-h));background:var(--cream);overflow:hidden}
+.rh-intro{position:absolute;left:50%;top:calc((100% - var(--hdr-h)) * .43 - 20px);transform:translate(-50%,-50%);width:min(1100px,90vw);text-align:center;display:flex;flex-direction:column;gap:24px}
 .rh-intro .serif{font-size:24px;line-height:24px}
 .rh-intro h1{font-size:clamp(28px,2.1vw,40px);font-weight:700;letter-spacing:.02em;line-height:1.1;text-transform:uppercase}
-.rh-media{position:absolute;inset:0;background:#b4b4b4;clip-path:inset(86% 11.25% 0 11.25%)}
+.rh-media{position:absolute;inset:0;background:#b4b4b4;clip-path:inset(calc((100% - var(--hdr-h)) * .86) 11.25% var(--hdr-h) 11.25%)}
 .rh-slide{position:absolute;inset:0;visibility:hidden}
 .rh-slide img{width:100%;height:100%;object-fit:cover}
 .rh-media::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.36));pointer-events:none}
@@ -217,6 +219,18 @@ body.hdr-hidden .subnav{top:0}
 .sub-icon i:last-child{top:10px}
 .subnav.open .sub-icon i:first-child{transform:translateY(2.75px) rotate(45deg)}
 .subnav.open .sub-icon i:last-child{transform:translateY(-2.75px) rotate(-45deg)}
+/* compact is switched on by script whenever the centred links would run into
+   the nameplate label or the Purchase Options button */
+.subnav.compact{gap:12px}
+.subnav.compact .np-btn{display:none}
+.subnav.compact .sub-toggle{display:flex}
+.subnav.compact .sub-links{left:0;right:0;top:100%;bottom:auto;transform:none;flex-direction:column;align-items:flex-start;gap:0;
+  padding:12px var(--pad-x) 28px;background:#fff;border-bottom:1px solid #efece6;visibility:hidden;clip-path:inset(0 0 100% 0);
+  box-shadow:0 24px 40px -24px rgba(0,0,0,.25)}
+.subnav.compact.up .sub-links{top:auto;bottom:100%;padding:28px var(--pad-x) 12px;border-bottom:0;border-top:1px solid #efece6;
+  box-shadow:0 -24px 40px -24px rgba(0,0,0,.25)}
+.subnav.compact .sub-links > a{height:auto;padding:12px 0}
+.subnav.compact .sub-links > a::after{bottom:6px}
 .sub-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
 .sub-prog i{position:absolute;inset:0;background:var(--night);transform-origin:left;transform:scaleX(0);opacity:.18}
 [data-anchor]{scroll-margin-top:var(--sub-h)}
@@ -282,7 +296,8 @@ body.hdr-hidden .subnav{top:0}
 
 /* gallery carousel */
 .gal{padding:112px var(--pad-x)}
-.gal-track{display:flex;height:min(700px,36.5vw);overflow:hidden}
+.gal-track{display:flex;height:min(700px,36.5vw);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.gal-track.grabbing{cursor:grabbing}
 .gs{position:relative;height:100%;overflow:hidden;flex:none}
 .gs img{position:absolute;top:0;left:0;height:100%;object-fit:cover}
 .gal-ctrl{display:flex;align-items:center;justify-content:flex-end;gap:24px;margin-top:36px}
@@ -302,11 +317,14 @@ body.hdr-hidden .subnav{top:0}
 
 /* tailored (story carousel) */
 .story{background:#fff;padding:164px var(--pad-x)}
-.story-in{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
-.st-left{position:relative;aspect-ratio:1;overflow:hidden;background:#eee}
+/* two columns all the way down to the tablet breakpoint; minmax(0,…) stops the
+   right column's content pushing it wider than half (which made it overlap the photo) */
+.story-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(24px,4vw,64px);align-items:stretch;touch-action:pan-y}
+#stLeft,#stSmall{cursor:grab;user-select:none;-webkit-user-select:none}
+.st-left{position:relative;width:100%;align-self:center;aspect-ratio:1;overflow:hidden;background:#eee}
 .st-left img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.st-right{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:48px}
-.st-small{position:relative;width:min(480px,100%);aspect-ratio:480/340;overflow:hidden;background:#eee}
+.st-right{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,2.8vw,40px);padding:48px 0;min-width:0}
+.st-small{position:relative;width:min(480px,100%);flex:none;aspect-ratio:480/340;overflow:hidden;background:#eee}
 .st-small img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .st-text{position:relative;width:min(480px,100%);text-align:center;display:grid}
 .st-text > div{grid-area:1/1;display:flex;flex-direction:column;gap:24px;visibility:hidden}
@@ -487,22 +505,12 @@ body.hdr-hidden .subnav{top:0}
   .m-sec a{font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
 
   .h3{font-size:24px}
-  .rh-intro{top:36%}
+  .rh-intro{top:calc((100% - var(--hdr-h)) * .36)}
   .rh-intro .serif{font-size:18px}
-  .rh-media{clip-path:inset(80% 8% 0 8%)}
+  .rh-media{clip-path:inset(calc((100% - var(--hdr-h)) * .8) 8% var(--hdr-h) 8%)}
   .rh-ui{bottom:28px;flex-wrap:wrap;gap:16px}
   .rh-ui h2{width:100%;font-size:24px}
   .chap{width:auto;flex:1;font-size:10px}
-  .subnav{gap:12px}
-  .subnav .np-btn{display:none}
-  .sub-toggle{display:flex}
-  .sub-links{left:0;right:0;top:100%;bottom:auto;transform:none;flex-direction:column;align-items:flex-start;gap:0;
-    padding:12px var(--pad-x) 28px;background:#fff;border-bottom:1px solid #efece6;visibility:hidden;clip-path:inset(0 0 100% 0);
-    box-shadow:0 24px 40px -24px rgba(0,0,0,.25)}
-  .subnav.up .sub-links{top:auto;bottom:100%;padding:28px var(--pad-x) 12px;border-bottom:0;border-top:1px solid #efece6;
-    box-shadow:0 -24px 40px -24px rgba(0,0,0,.25)}
-  .sub-links > a{height:auto;padding:12px 0}
-  .sub-links > a::after{bottom:6px}
   .enq-btn{padding:0 14px;font-size:12px;height:40px}
   .specs-sec{padding:96px var(--pad-x)}
   .stats{grid-template-columns:1fr 1fr;gap:32px 16px}
@@ -522,8 +530,12 @@ body.hdr-hidden .subnav{top:0}
   .quote{padding:120px var(--pad-x)}
   .story{padding:96px var(--pad-x)}
   .story-in{grid-template-columns:1fr}
-  .st-right{padding:40px 0 0;gap:28px}
-  .st-small{display:none}
+  /* tablet and phone: big photo, then the copy, the small photo, and the controls */
+  .st-right{padding:40px 0 0;gap:32px}
+  .st-left{width:auto;margin:0 calc(var(--pad-x) * -1)}
+  .st-text{order:1}
+  .st-small{order:2;width:min(480px,64%)}
+  .st-ctrl{order:3}
   .line{padding:120px var(--pad-x) 72px}
   .fl{height:80svh}
   .touch{grid-template-columns:1fr;padding-top:0}
@@ -580,6 +592,20 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
   .sub-links .sub-cta-m .btn::after{display:none}
 }
 @media (hover:none){.logo-tip{display:none}}
+/* story, desktop: column two keeps the proportions it has at full width (1600),
+   scaling with its column (cqw) instead of holding fixed sizes, so it stays in
+   step with the square photo beside it. Type has a readable floor. */
+@media (min-width:900px){
+  /* the column is its own container, so its own spacing uses % of its width
+     (padding) and margins on its children (cqw) rather than cqw on itself */
+  .st-right{container-type:inline-size;gap:0;padding:6.9% 0}
+  .st-right > .st-text{margin:5.75cqw 0}
+  .st-small,.st-text{width:68.9cqw}
+  .st-text > div{gap:3.45cqw}
+  .st-text .serif{font-size:clamp(18px,3.45cqw,24px);line-height:1.17;margin-bottom:-2.3cqw}
+  .st-text .h3{font-size:clamp(22px,4.6cqw,32px)}
+  .st-text .body{font-size:clamp(14px,2.3cqw,16px);line-height:1.5}
+}
 @media (prefers-reduced-motion: reduce){.hdr,.subnav,.btn::before,.t-item::after,.u-link,.link{transition:none}}
 </style>
 </head>
@@ -1324,12 +1350,48 @@ gsap.registerPlugin(ScrollTrigger);
 {
   const media = $('#rhMedia'), intro = $('#rhIntro'), ui = $('#rhUi');
   const slides = $$('.rh-slide'), chaps = $$('#rhUi .chap'), ctrl = $('#heroCtrl');
-  const start = () => isMobile() ? 'inset(80% 8% 0% 8%)' : 'inset(86% 11.25% 0% 11.25%)';
-  const tl = gsap.timeline({scrollTrigger:{trigger:'#hero',start:'top top',end:'+=110%',pin:true,scrub:.6,
-    onUpdate(s){ const on = s.progress > .92; if (on !== uiOn) showUi(on); }}});
-  tl.fromTo(media,{clipPath:start},{clipPath:'inset(0% 0% 0% 0%)',ease:'power2.inOut',duration:1},0)
+  // the film starts as a strip at the foot of the space under the header
+  const start = () => {
+    const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 0;
+    const H = $('#hero').offsetHeight, m = isMobile(), side = m ? 8 : 11.25;
+    return `inset(${Math.round((H - hh) * (m ? .8 : .86))}px ${side}% ${hh}px ${side}%)`;
+  };
+  // the film opens over the first 1 unit of the timeline, then holds full
+  // screen for a further HOLD, so a quick scroll doesn't fly straight past it
+  const HOLD = .6, OPEN = 1 / (1 + HOLD);
+  const tl = gsap.timeline({scrollTrigger:{trigger:'#hero',start:'top top',end:'+=' + Math.round(110 * (1 + HOLD)) + '%',pin:true,scrub:.6,invalidateOnRefresh:true,
+    onUpdate(s){ const on = s.progress > OPEN * .92; if (on !== uiOn) showUi(on); }}});
+  tl.fromTo(media,{clipPath:start},{clipPath:'inset(0px 0% 0px 0%)',ease:'power2.inOut',duration:1},0)
     .fromTo($$('img', media),{scale:1.18},{scale:1,ease:'power2.inOut',duration:1},0)
-    .to(intro,{yPercent:-60,autoAlpha:0,ease:'power1.in',duration:.55},0);
+    .to(intro,{yPercent:-60,autoAlpha:0,ease:'power1.in',duration:.55},0)
+    .to({},{duration:HOLD});
+  // scrolling down: when the scroll comes to rest part-way through the hero
+  // (or just past it), glide to the full-screen film. Scrolling up is left
+  // alone, so it's easy to pass back through to the top.
+  {
+    const st = tl.scrollTrigger;
+    let prevY = scrollY, dir = 1, idle = null, glide = null, touching = false;
+    const stop = () => { if (glide) { glide.kill(); glide = null; } };
+    addEventListener('touchstart', () => { touching = true; stop(); }, {passive:true});
+    addEventListener('touchend', () => { touching = false; }, {passive:true});
+    addEventListener('wheel', stop, {passive:true});
+    addEventListener('keydown', stop);
+    addEventListener('scroll', () => {
+      const y = scrollY;
+      if (!glide && y !== prevY) dir = y > prevY ? 1 : -1;
+      prevY = y;
+      clearTimeout(idle);
+      idle = setTimeout(settle, 160);
+    }, {passive:true});
+    function settle(){
+      if (glide || touching || dir < 0 || hdrLock || document.documentElement.classList.contains('locked')) return;
+      const len = st.end - st.start, to = Math.round(st.start + len * (OPEN + (1 - OPEN) * .35)), y = scrollY;
+      if (y <= st.start + 4 || y > st.end + innerHeight * .5 || Math.abs(y - to) < 6) return;
+      const o = {y};
+      glide = gsap.to(o,{y:to,duration:reduce ? 0 : .9,ease:'power3.inOut',
+        onUpdate:() => scrollTo(0, o.y), onComplete:() => { glide = null; prevY = scrollY; }});
+    }
+  }
   let uiOn = false;
   function showUi(on){
     uiOn = on;
@@ -1399,7 +1461,21 @@ function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
 {
   const bar = $('#subnav'), list = $('#subLinks'), links = $$('#subLinks > a'), prog = $('#subProg');
   const toggle = $('#subToggle'), cur = $('#subCurrent'), items = [...links, $('#subLinks .sub-cta-m')];
-  const compact = matchMedia('(max-width:899px)');
+  const isCompact = () => bar.classList.contains('compact');
+  // compact whenever the centred links would collide with the label or the button
+  function fit(){
+    const was = isCompact();
+    bar.classList.remove('compact');
+    const lab = $('.np-btn', bar).getBoundingClientRect(), dd = $('#enqDD').getBoundingClientRect();
+    const first = links[0].getBoundingClientRect(), last = links[links.length - 1].getBoundingClientRect();
+    const tight = innerWidth < 900 || first.left < lab.right + 32 || last.right > dd.left - 32;
+    bar.classList.toggle('compact', tight);
+    if (was !== tight) {
+      // switching mode: reset the list to its resting state
+      setOpen(false, true);
+      gsap.set([list, ...items],{clearProps:'visibility,clipPath,opacity,transform'});
+    }
+  }
   let open = false, openTl = null;
   // open towards whichever side has room: upwards when the bar sits low on the screen
   function subDir(){
@@ -1417,7 +1493,7 @@ function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
     if (openTl) { openTl.kill(); openTl = null; }
     open = on; bar.classList.toggle('open', on); toggle.setAttribute('aria-expanded', on);
     if (on) closeDropdowns();
-    if (!compact.matches) return;
+    if (!isCompact()) return;
     if (on) subDir();
     const up = bar.classList.contains('up');
     if (instant) { gsap.set(list,{visibility:on ? 'visible' : 'hidden',clipPath:on ? 'inset(0% 0 0% 0)' : subShut()}); return; }
@@ -1432,8 +1508,9 @@ function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
   document.addEventListener('click', e => { if (open && !bar.contains(e.target)) setOpen(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) { setOpen(false); toggle.focus(); } });
   $$('.sub-cta-m a', list).forEach(a => a.addEventListener('click', e => { e.preventDefault(); setOpen(false); }));
-  // leaving or entering compact mode: reset the list to its resting state
-  compact.addEventListener('change', () => { setOpen(false, true); gsap.set([list, ...items],{clearProps:'visibility,clipPath,opacity,transform'}); });
+  addEventListener('resize', fit);
+  document.fonts && document.fonts.ready.then(fit);
+  fit();
   // the current-section label rolls to the new name
   function setLabel(text, dir){
     // a roll still running (fast scrolling): settle it on its newest name first
@@ -1573,10 +1650,13 @@ ScrollTrigger.matchMedia({
 /* ---- gallery: the next image unfolds as the current one moves on ---- */
 {
   const track = $('#galTrack'), slides = $$('.gs', track), thumb = $('#galThumb');
-  const n = slides.length, GAP = 24;
-  const FR = [0.7467, 0.1557, 0.0709];   // Figma: 1338 / 279 / 127 of 1792
-  let cur = 0;
+  const n = slides.length;
+  const FR_D = [0.7467, 0.1557, 0.0709];   // Figma: 1338 / 279 / 127 of 1792
+  const FR_M = [0.86, 0.1, 0.04];          // phones: the main image takes most of the width
+  const phone = matchMedia('(max-width:599px)');
+  let cur = 0, GAP = 24, FR = FR_D;
   function layout(animate){
+    GAP = phone.matches ? 10 : 24; FR = phone.matches ? FR_M : FR_D;
     const W = track.clientWidth;
     slides.forEach((s,j) => {
       const k = j - cur;
@@ -1588,10 +1668,59 @@ ScrollTrigger.matchMedia({
     gsap.to(thumb,{width:(100 / n) + '%',left:(cur * 100 / n) + '%',duration:animate ? .8 : 0,ease:'power3.inOut'});
     $('#galPrev').disabled = cur === 0; $('#galNext').disabled = cur === n - 1;
   }
-  $('#galNext').addEventListener('click', () => { if (cur < n - 1) { cur++; layout(true); } });
-  $('#galPrev').addEventListener('click', () => { if (cur > 0) { cur--; layout(true); } });
+  const next = () => { if (cur < n - 1) { cur++; layout(true); return true; } };
+  const prev = () => { if (cur > 0) { cur--; layout(true); return true; } };
+  $('#galNext').addEventListener('click', next);
+  $('#galPrev').addEventListener('click', prev);
   addEventListener('resize', () => layout(false));
   layout(false);
+
+  /* swipe / drag: the track follows the finger (or mouse) a little, and a
+     flick or a drag past 50px moves on one image. Vertical swipes still
+     scroll the page (touch-action: pan-y). */
+  $$('img', track).forEach(i => { i.draggable = false; });
+  let sx = 0, sy = 0, st = 0, dx = 0, drag = null;   // drag: null | 'x' | 'y'
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    sx = e.clientX; sy = e.clientY; st = performance.now(); dx = 0; drag = 'pending';
+    track.classList.add('grabbing');
+  });
+  track.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (drag === 'pending') {
+      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      drag = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+      if (drag === 'x') try { track.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (drag !== 'x') return;
+    // resist at either end
+    const edge = (mx > 0 && cur === 0) || (mx < 0 && cur === n - 1);
+    dx = mx;
+    gsap.set(track,{x: mx * (edge ? .15 : .35)});
+  });
+  const release = () => {
+    if (!drag) return;
+    const wasX = drag === 'x', v = dx / Math.max(1, performance.now() - st);   // px per ms
+    drag = null; track.classList.remove('grabbing');
+    if (!wasX) return;
+    const go = dx < -50 || v < -.5 ? next() : dx > 50 || v > .5 ? prev() : false;
+    gsap.to(track,{x:0,duration:go ? 1 : .5,ease:go ? 'power3.inOut' : 'power3.out'});
+  };
+  addEventListener('pointerup', release);
+  track.addEventListener('pointercancel', release);
+  track.addEventListener('lostpointercapture', release);
+
+  // trackpad: a sideways two-finger swipe moves one image per gesture
+  let acc = 0, coolUntil = 0, idle = null;
+  track.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    clearTimeout(idle); idle = setTimeout(() => { acc = 0; }, 180);
+    if (performance.now() < coolUntil) return;
+    acc += e.deltaX;
+    if (Math.abs(acc) > 40) { acc > 0 ? next() : prev(); acc = 0; coolUntil = performance.now() + 700; }
+  }, {passive:false});
 }
 
 /* ---- story carousel ---- */
@@ -1615,6 +1744,32 @@ ScrollTrigger.matchMedia({
   }
   $('#stNext').addEventListener('click', () => go(cur + 1, 1));
   $('#stPrev').addEventListener('click', () => go(cur - 1, -1));
+
+  /* swipe: a sideways swipe anywhere on the section (or a mouse drag on either
+     photo) moves on one, as the arrows do; up/down swipes still scroll the page */
+  const area = $('.story-in');
+  let sx = 0, sy = 0, t0 = 0, mode = null;   // null | 'pending' | 'x' | 'y'
+  area.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+  area.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && (e.button !== 0 || !e.target.closest('#stLeft, #stSmall'))) return;
+    sx = e.clientX; sy = e.clientY; t0 = performance.now(); mode = 'pending';
+  });
+  area.addEventListener('pointermove', e => {
+    if (mode !== 'pending') return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+    mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    if (mode === 'x') try { area.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  const end = e => {
+    if (mode !== 'x') { mode = null; return; }
+    mode = null;
+    const dx = e.clientX - sx, v = dx / Math.max(1, performance.now() - t0);
+    if (dx < -40 || v < -.4) go(cur + 1, 1);
+    else if (dx > 40 || v > .4) go(cur - 1, -1);
+  };
+  addEventListener('pointerup', end);
+  area.addEventListener('pointercancel', () => { mode = null; });
 }
 
 /* ---- sanctuary film: grows from a framed still to full bleed ---- */
