@@ -257,7 +257,6 @@ body.hdr-hidden .subnav{top:0}
 .sil{position:relative;height:100svh;min-height:600px;overflow:hidden;background:var(--cream-2)}
 .sil-layer{position:absolute;inset:0;visibility:hidden}
 .sil-layer.l-top img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.sil-layer.l-angle img{position:absolute;left:56%;top:56%;height:78%;width:auto;max-width:none;translate:-50% -50%}
 .sil-zoom{position:absolute;left:57%;top:58%;width:min(64vw,calc(100svh * 1.15));translate:-50% -50%;transform-origin:27% 46%}
 .sil-zoom img{width:100%}
 .sil-layer.l-int img{width:100%;height:100%;object-fit:cover}
@@ -523,7 +522,6 @@ body.hdr-hidden .subnav{top:0}
   .ev-row{flex-direction:column;align-items:flex-start}
   .sil-cap{top:calc(var(--sub-h) + 32px);width:auto;right:var(--pad-x)}
   .sil-cap.dark{bottom:48px}
-  .sil-layer.l-angle img{height:auto;width:92%;top:62%;left:50%}
   .sil-zoom{width:120vw;left:50%;top:64%}
   .sil-layer.l-top img{object-fit:contain;object-position:50% 70%;transform:scale(1.6);transform-origin:50% 70%}
   .qc{grid-template-columns:1fr;padding:96px var(--pad-x);gap:48px}
@@ -839,16 +837,14 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
   <div data-anchor id="design">
     <section class="sil" id="sil">
       <div class="sil-layer l-top" data-s="0"><img src="assets/rr/sil-top.jpg" alt="Range Rover Electric from above"></div>
-      <div class="sil-layer l-angle" data-s="1"><img src="assets/rr/sil-angle.jpg" alt="Range Rover Electric from a raised three-quarter angle"></div>
-      <div class="sil-layer l-side" data-s="2,3"><div class="sil-zoom" id="silZoom"><img src="assets/rr/sil-side.webp" alt="Range Rover Electric in profile"></div></div>
-      <div class="sil-layer l-int" data-s="4"><img src="assets/rr/sil-int1.jpg" alt="Driver's view of the cabin" loading="lazy"></div>
-      <div class="sil-layer l-int" data-s="5"><img src="assets/rr/sil-int2.jpg" alt="Front seats seen from the open door" loading="lazy"></div>
+      <div class="sil-layer l-side" data-s="1"><div class="sil-zoom" id="silZoom"><img src="assets/rr/sil-side.webp" alt="Range Rover Electric in profile"></div></div>
+      <div class="sil-layer l-int" data-s="2"><img src="assets/rr/sil-int1.jpg" alt="Driver's view of the cabin" loading="lazy"></div>
+      <div class="sil-layer l-int" data-s="3"><img src="assets/rr/sil-int2.jpg" alt="Front seats seen from the open door" loading="lazy"></div>
 
-      <div class="sil-cap" data-s="0,1"><h2 class="h3">Sublime silhouette</h2><p class="body">Instantly recognisable from above. Clean, reductive lines, a continuous waistline, and our signature floating roofline define Range Rover Electric as a symbol of lasting desire.</p></div>
-      <div class="sil-cap" data-s="2"><h2 class="h3">Signature profile</h2><p class="body">Defined by purpose. The continuous waistline draws the eye along the vehicle’s profile, balancing modern elegance with timeless heritage.</p></div>
-      <div class="sil-cap" data-s="3"><h2 class="h3">Signature curve</h2><p class="body">Range Rover Electric features a completely flush signature side graphic that is seamlessly integrated into the surrounding minimalist body panels.</p></div>
-      <div class="sil-cap dark" data-s="4,5"><h2 class="h3">Commanding vision</h2><p class="body">A superior perspective on the world. The sweeping windscreen and raised Command Driving Position offer optimal visibility and unshakeable confidence.</p></div>
-      <div class="sil-count" id="silCount" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sil-cap" data-s="0"><h2 class="h3">Sublime silhouette</h2><p class="body">Instantly recognisable from above. Clean, reductive lines, a continuous waistline, and our signature floating roofline define Range Rover Electric as a symbol of lasting desire.</p></div>
+      <div class="sil-cap" data-s="1"><h2 class="h3">Signature curve</h2><p class="body">Range Rover Electric features a completely flush signature side graphic that is seamlessly integrated into the surrounding minimalist body panels.</p></div>
+      <div class="sil-cap dark" data-s="2,3"><h2 class="h3">Commanding vision</h2><p class="body">A superior perspective on the world. The sweeping windscreen and raised Command Driving Position offer optimal visibility and unshakeable confidence.</p></div>
+      <div class="sil-count" id="silCount" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </section>
   </div>
 
@@ -1614,11 +1610,60 @@ ScrollTrigger.create({
   }
 });
 
+/* ---- pinned slide sections: one gesture = one slide ----
+   A trackpad swipe (and its momentum), a wheel click or a touch swipe moves
+   exactly one slide; the rest of that gesture is swallowed. Arriving mid-swipe
+   lands on the first slide (or the last, from below). Past the first / last
+   slide the page scrolls on as normal. */
+function stepper(pin, n, getCur){
+  const posOf = i => pin.start + (pin.end - pin.start) * (i === 0 ? .003 : (i + .5) / n);
+  const inPin = () => scrollY >= pin.start && scrollY <= pin.end;   // (the trigger's own flag lags a frame)
+  const go = i => scrollTo(0, Math.round(posOf(i)));
+  const canStep = dir => getCur() + dir >= 0 && getCur() + dir <= n - 1;
+  let lockUntil = 0, lastStep = 0, lastWheel = 0, peak = 0, low = 0, lastDir = 0, acc = 0, stepped = false, wasIn = false;
+  const step = dir => { stepped = true; lastStep = performance.now(); lockUntil = lastStep + 300; go(getCur() + dir); };
+  const onWheel = e => {
+    const now = performance.now(), d = e.deltaY, a = Math.abs(d), dir = Math.sign(d);
+    // a new gesture: a pause, a change of direction, or speed picking up well
+    // after a step (momentum only fades; the kick as a finger lifts doesn't count)
+    const paused = now - lastWheel > 160;
+    const burst = now - lastStep > 650 && low < peak * .4 && a > Math.max(20, low * 3);
+    const fresh = paused || (dir && dir !== lastDir) || burst;
+    if (fresh || a >= peak) peak = low = a; else low = Math.min(low, a);
+    const inside = inPin() && !e.ctrlKey;
+    if (fresh) { stepped = false; acc = 0; }
+    if (inside && !wasIn && !fresh && d) { stepped = true; e.preventDefault(); go(dir > 0 ? 0 : n - 1); }
+    wasIn = inside; lastWheel = now; if (dir) lastDir = dir;
+    if (!inside || !d) return;
+    if (!canStep(dir)) { if (stepped) e.preventDefault(); return; }
+    e.preventDefault();
+    if (stepped || now < lockUntil) return;
+    acc += d;
+    if (Math.abs(acc) > 24) step(dir);
+  };
+  let ty = null, tStepped = false;
+  const onTouchStart = e => { ty = inPin() ? e.touches[0].clientY : null; tStepped = false; };
+  const onTouchMove = e => {
+    if (ty === null || !inPin()) return;
+    const dy = ty - e.touches[0].clientY, dir = dy > 0 ? 1 : -1;
+    if (Math.abs(dy) < 6) return;
+    if (!canStep(dir) && !tStepped) { ty = null; return; }
+    e.preventDefault();
+    if (!tStepped && Math.abs(dy) > 40 && performance.now() > lockUntil) { tStepped = true; step(dir); }
+  };
+  addEventListener('wheel', onWheel, {passive:false});
+  addEventListener('touchstart', onTouchStart, {passive:true});
+  addEventListener('touchmove', onTouchMove, {passive:false});
+  return () => {
+    removeEventListener('wheel', onWheel); removeEventListener('touchstart', onTouchStart); removeEventListener('touchmove', onTouchMove);
+  };
+}
+
 /* ---- design: pinned; scroll steps through the design slides ---- */
 {
   const sec = $('#sil'), layers = $$('.sil-layer', sec), caps = $$('.sil-cap', sec), dots = $$('#silCount i'), zoomEl = $('#silZoom');
   const has = (el, i) => el.dataset.s.split(',').map(Number).includes(i);
-  const N = 6;
+  const N = 4;
   let cur = -1;
   gsap.set(layers,{autoAlpha:0}); gsap.set(caps,{autoAlpha:0});
   function goTo(i){
@@ -1626,19 +1671,25 @@ ScrollTrigger.create({
     const prev = cur; cur = i;
     const fwd = i > prev;
     dots.forEach((d,j) => d.classList.toggle('on', j === i));
-    sec.classList.toggle('is-dark', i >= 4);
+    sec.classList.toggle('is-dark', i >= 2);
     // images
     const L = layers.find(l => has(l, i)), P = prev > -1 ? layers.find(l => has(l, prev)) : null;
     if (L !== P){
       if (P) gsap.to(P,{autoAlpha:0,duration:.8,ease:'power2.inOut',overwrite:true});
       const img = L.querySelector('img');
       gsap.to(L,{autoAlpha:1,duration:prev < 0 ? 0 : .9,ease:'power2.inOut',overwrite:true});
-      if (L.classList.contains('l-angle')) gsap.fromTo(img,{rotate:fwd ? -14 : 8,scale:.92},{rotate:0,scale:1,duration:1.4,ease:'power3.out'});
-      else if (L.classList.contains('l-side') && !(prev === 3 || i === 3)) gsap.fromTo(zoomEl,{xPercent:fwd ? 12 : -12},{xPercent:0,duration:1.4,ease:'power3.out'});
-      else if (!L.classList.contains('l-side')) gsap.fromTo(img,{scale:1.08},{scale:1,duration:1.4,ease:'power3.out'});
+      if (L.classList.contains('l-side')) {
+        gsap.killTweensOf(zoomEl);
+        if (fwd) {
+          // the curve: the profile slides in whole, then the camera pushes in
+          // on the door's side graphic
+          gsap.set(zoomEl,{scale:1});
+          gsap.fromTo(zoomEl,{xPercent:12},{xPercent:0,duration:1.2,ease:'power3.out'});
+          gsap.to(zoomEl,{scale:3.2,duration:1.5,delay:.7,ease:'power3.inOut'});
+        } else gsap.set(zoomEl,{scale:3.2,xPercent:0});   // coming back: already close in
+      }
+      else gsap.fromTo(img,{scale:1.08},{scale:1,duration:1.4,ease:'power3.out'});
     }
-    // the curve: the camera pushes in on the door's side graphic
-    gsap.to(zoomEl,{scale: i === 3 ? 3.2 : 1,duration: (prev === 2 && i === 3) || (prev === 3 && i === 2) ? 1.4 : 0,ease:'power3.inOut'});
     // captions
     const C = caps.find(c => has(c, i)), PC = prev > -1 ? caps.find(c => has(c, prev)) : null;
     if (C !== PC){
@@ -1646,9 +1697,13 @@ ScrollTrigger.create({
       gsap.fromTo(C,{autoAlpha:0,y:fwd ? 32 : -32},{autoAlpha:1,y:0,duration:.8,ease:'power3.out',delay:PC ? .25 : 0,overwrite:true});
     }
   }
-  ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (N - .4),pin:true,
+  const pin = ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (N - .4),pin:true,
+    // when scrolling stops, settle on a slide (slide 1 a few px inside so it
+    // counts as in; 1 = just past the last slide settles on out, not back)
+    snap:{snapTo:[.003, ...Array.from({length:N - 1}, (_, k) => (k + 1.5) / N), 1], delay:.12, duration:{min:.3, max:.8}, ease:'power2.inOut'},
     onUpdate:s => goTo(Math.min(N - 1, Math.floor(s.progress * N * .999)))});
   goTo(0);
+  stepper(pin, N, () => cur);
 }
 
 /* ---- experience: left column stays, right images change as you scroll ---- */
@@ -1673,9 +1728,13 @@ ScrollTrigger.matchMedia({
       gsap.to(txts[prev],{autoAlpha:0,y:i > prev ? -24 : 24,duration:.4,ease:'power2.in',overwrite:true});
       gsap.fromTo(txts[i],{autoAlpha:0,y:i > prev ? 32 : -32},{autoAlpha:1,y:0,duration:.8,ease:'power3.out',delay:.3,overwrite:true});
     }
-    const st = ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (items.length - .3),pin:true,
-      onUpdate:s => goTo(Math.min(items.length - 1, Math.floor(s.progress * items.length * .999)))});
-    return () => { st.kill(); sec.classList.remove('pinned'); gsap.set([...imgs, ...txts],{clearProps:'all'}); };
+    const n = items.length;
+    const st = ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (n - .3),pin:true,
+      // settle on a slide when scrolling stops (as in the design section)
+      snap:{snapTo:[.003, ...Array.from({length:n - 1}, (_, k) => (k + 1.5) / n), 1], delay:.12, duration:{min:.3, max:.8}, ease:'power2.inOut'},
+      onUpdate:s => goTo(Math.min(n - 1, Math.floor(s.progress * n * .999)))});
+    const unstep = stepper(st, n, () => cur);
+    return () => { unstep(); st.kill(); sec.classList.remove('pinned'); gsap.set([...imgs, ...txts],{clearProps:'all'}); };
   }
 });
 
@@ -1762,15 +1821,26 @@ ScrollTrigger.matchMedia({
   track.addEventListener('pointercancel', release);
   track.addEventListener('lostpointercapture', release);
 
-  // trackpad: a sideways two-finger swipe moves one image per gesture
-  let acc = 0, coolUntil = 0, idle = null;
+  // trackpad: a sideways two-finger swipe moves one image per gesture. Its
+  // momentum keeps sending events for a second or more, so a new gesture is
+  // only a pause, a change of direction, or speed picking up again well after
+  // the last move (the kick as the finger lifts is still the same swipe)
+  let acc = 0, stepped = false, lastWheel = 0, lastMove = 0, lastDir = 0, peak = 0, low = 0, sideways = false;
   track.addEventListener('wheel', e => {
-    if (strip() || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (strip()) return;
+    const now = performance.now(), d = e.deltaX, a = Math.abs(d), dir = Math.sign(d);
+    const paused = now - lastWheel > 160;
+    if (paused) sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);   // decided at the start of a gesture
+    if (!sideways) return;
     e.preventDefault();
-    clearTimeout(idle); idle = setTimeout(() => { acc = 0; }, 180);
-    if (performance.now() < coolUntil) return;
-    acc += e.deltaX;
-    if (Math.abs(acc) > 40) { acc > 0 ? next() : prev(); acc = 0; coolUntil = performance.now() + 700; }
+    const burst = now - lastMove > 650 && low < peak * .4 && a > Math.max(20, low * 3);
+    const fresh = paused || (dir && dir !== lastDir) || burst;
+    if (fresh || a >= peak) peak = low = a; else low = Math.min(low, a);
+    if (fresh) { stepped = false; acc = 0; }
+    lastWheel = now; if (dir) lastDir = dir;
+    if (stepped || !d) return;
+    acc += d;
+    if (Math.abs(acc) > 30) { stepped = true; lastMove = now; acc > 0 ? next() : prev(); }
   }, {passive:false});
 }
 
