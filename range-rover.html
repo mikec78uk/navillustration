@@ -1899,6 +1899,33 @@ ScrollTrigger.matchMedia({
   gsap.fromTo(m,{clipPath:() => isMobile() ? 'inset(22% 18% 22% 18%)' : 'inset(18% 32% 18% 32%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',
     scrollTrigger:{trigger:'#fl',start:'top bottom',end:'top top',scrub:.6,invalidateOnRefresh:true}});
   gsap.fromTo(img,{scale:1.35},{scale:1,ease:'none',scrollTrigger:{trigger:'#fl',start:'top bottom',end:'bottom top',scrub:.6}});
+
+  /* hold it full screen: the resting point is where the film has just opened
+     to full bleed (its top at the top of the window).
+     - a swipe or wheel gesture that would carry past it stops there; the
+       next gesture moves on (trackpad momentum is part of the same gesture)
+     - stopping anywhere near it glides it into place */
+  const fl = $('#fl');
+  const restY = () => fl.getBoundingClientRect().top + scrollY;
+  ScrollTrigger.create({trigger:fl,start:'top 70%',end:'top -30%',
+    snap:{snapTo:[.7], directional:false, delay:.15, duration:{min:.3, max:.8}, ease:'power2.inOut'}});
+  let lastWheel = 0, lastDir = 0, lastHold = 0, peak = 0, low = 0, held = false;
+  addEventListener('wheel', e => {
+    const now = performance.now(), d = e.deltaY, a = Math.abs(d), dir = Math.sign(d);
+    const paused = now - lastWheel > 160;
+    const burst = now - lastHold > 650 && low < peak * .4 && a > Math.max(20, low * 3);
+    const fresh = paused || (dir && dir !== lastDir) || burst;
+    if (fresh || a >= peak) peak = low = a; else low = Math.min(low, a);
+    if (fresh) held = false;
+    lastWheel = now; if (dir) lastDir = dir;
+    if (!d || e.ctrlKey || document.documentElement.classList.contains('locked')) return;
+    const y = scrollY, t = Math.round(restY());
+    if (held) { if (Math.abs(y - t) < 3) e.preventDefault(); return; }   // rest of this gesture: stay put
+    // (within a few px counts as already resting there, so the next gesture moves on)
+    if ((y < t - 3 && y + d >= t) || (y > t + 3 && y + d <= t)) {
+      e.preventDefault(); held = true; lastHold = now; scrollTo(0, t);
+    }
+  }, {passive:false});
   // drift stands in for the film; the button pauses it
   const drift = gsap.to(img,{xPercent:-3,yPercent:-2,duration:9,ease:'sine.inOut',yoyo:true,repeat:-1});
   const btn = $('#flCtrl');
