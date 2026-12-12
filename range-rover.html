@@ -181,6 +181,7 @@ main{padding-top:var(--hdr-h);overflow-x:clip}
 .rh-media::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.36));pointer-events:none}
 .rh-ui{position:absolute;left:var(--pad-x);right:var(--pad-x);bottom:48px;z-index:2;display:flex;align-items:flex-end;gap:32px;color:#fff;visibility:hidden}
 .rh-ui h2{font-size:clamp(28px,2.1vw,40px);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;margin-right:auto;max-width:12ch}
+.chapters{display:flex;align-items:flex-end;gap:32px}
 .chap{width:clamp(120px,11vw,200px);display:flex;flex-direction:column;gap:12px;text-align:left;color:rgba(255,255,255,.65);transition:color .3s}
 .chap.on{color:#fff}
 .chap .bar{height:2px;background:rgba(255,255,255,.3);position:relative;overflow:hidden}
@@ -509,8 +510,13 @@ body.hdr-hidden .subnav{top:0}
   .rh-intro .serif{font-size:18px}
   .rh-media{clip-path:inset(calc((100% - var(--hdr-h)) * .8) 8% var(--hdr-h) 8%)}
   .rh-ui{bottom:28px;flex-wrap:wrap;gap:16px}
-  .rh-ui h2{width:100%;font-size:24px}
-  .chap{width:auto;flex:1;font-size:10px}
+  .rh-ui h2{width:100%;max-width:none;font-size:24px}
+  /* chapters: one row of dashes, the playing one longer; only its name shows, above the row */
+  .chapters{position:relative;flex:1;gap:8px}
+  .chap{width:auto;flex:1 1 0;min-width:0;padding-top:30px;font-size:11px;transition:flex-grow .6s cubic-bezier(.7,0,.2,1)}
+  .chap.on{flex-grow:3.5}
+  .chap > span:first-child{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;transition:opacity .4s}
+  .chap.on > span:first-child{opacity:1;transition-delay:.15s}
   .enq-btn{padding:0 14px;font-size:12px;height:40px}
   .specs-sec{padding:96px var(--pad-x)}
   .stats{grid-template-columns:1fr 1fr;gap:32px 16px}
@@ -765,9 +771,11 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
       <div class="rh-slide"><img src="assets/rr/model-rr-bg.jpg" alt="" loading="lazy"></div>
       <div class="rh-ui" id="rhUi">
         <h2>Range Rover Electric</h2>
+        <div class="chapters">
         <button class="chap lbl-s"><span>Serenity</span><span class="bar"><i></i></span></button>
         <button class="chap lbl-s"><span>Silhouette</span><span class="bar"><i></i></span></button>
         <button class="chap lbl-s"><span>Sanctuary</span><span class="bar"><i></i></span></button>
+        </div>
         <button class="circ" id="heroCtrl" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
       </div>
     </div>
@@ -777,7 +785,7 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
 
   <!-- Sticky anchor bar -->
   <div class="subnav" id="subnav">
-    <p class="np-btn lbl">Range Rover Electric</p>
+    <a class="np-btn lbl" href="#top" aria-label="Range Rover Electric: back to top">Range Rover Electric</a>
     <nav class="sub-links lbl" id="subLinks" aria-label="On this page">
       <a href="#highlights" class="on">Highlights</a>
       <a href="#design">Design</a>
@@ -1092,15 +1100,24 @@ $$('.btn, .link, .ml-acts a').forEach(el => {
 /* ==================================================================
    Header: hide on scroll down, back on scroll up
 ================================================================== */
-let hdrHidden = false, lastY = scrollY, hdrLock = false, open = false;
+let hdrHidden = false, lastY = scrollY, hdrLock = false, open = false, upRun = 0;
 function setHdr(hide){ if (hide === hdrHidden) return; hdrHidden = hide; document.body.classList.toggle('hdr-hidden', hide); }
 addEventListener('scroll', () => {
   if (open) return;
   if (hdrLock) { lastY = scrollY; return; }
   const y = scrollY, dy = y - lastY;
-  if (Math.abs(dy) < 6) return;
-  setHdr(dy > 0 && y > 120);
   lastY = y;
+  if (!dy) return;
+  // down: hide straight away. Up: only come back once the user has kept
+  // scrolling up for a while (or is near the top), so a small nudge back
+  // inside a pinned, animated section doesn't drop the header over it
+  if (dy > 0) { upRun = 0; if (y > 120 && dy > 2) setHdr(true); return; }
+  if (y < 120) { upRun = 0; setHdr(false); return; }
+  // inside a pinned, animated section (e.g. the exterior slides) scrolling up
+  // steps back through it, so the header stays out of the way until you leave it
+  if (ScrollTrigger.getAll().some(t => t.pin && t.isActive)) { upRun = 0; return; }
+  upRun -= dy;
+  if (upRun > Math.max(400, innerHeight * .5)) setHdr(false);
 }, {passive:true});
 
 /* ==================================================================
@@ -1546,6 +1563,7 @@ function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
     setHdr(true); hdrLock = true;
     const land = () => {
       scrollTo({top:to, behavior:'instant'});
+      if (to < 120) setHdr(false);   // back at the very top: the main header is there too
       ScrollTrigger.update();
       requestAnimationFrame(() => requestAnimationFrame(() => { hdrLock = false; lastY = scrollY; }));
     };
@@ -1553,6 +1571,8 @@ function closeDropdowns(){ dropdowns.forEach(d => d.set(false, true)); }
     if (reduce) { land(); return; }
     jumpTl = gsap.timeline().to(veil,{autoAlpha:1,duration:.28,ease:'power2.in'}).add(land).to(veil,{autoAlpha:0,duration:.5,ease:'power2.out'},'+=.08');
   }
+  // the nameplate label goes back to the very top of the page
+  $('.np-btn', bar).addEventListener('click', e => { e.preventDefault(); if (open) setOpen(false, true); jumpTo(0); });
   links.forEach(a => a.addEventListener('click', e => {
     e.preventDefault();
     if (open) setOpen(false, true);

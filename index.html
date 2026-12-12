@@ -279,7 +279,7 @@ body.hdr-hidden .subnav{top:0}
 .po-btn.po-red .arrow-box{color:var(--ink)}
 .po-btn.po-red::before{background:var(--red-dark)}
 .sub-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--paper-2)}
-.sub-progress i{position:absolute;inset:0;background:var(--dark);transform-origin:left;transform:scaleX(0)}
+.sub-progress i{position:absolute;inset:0;background:#ff4747;transform-origin:left;transform:scaleX(0)}
 
 /* compact sub nav (Figma DEF Nameplate Nav, mobile): used whenever the links
    would be clipped. Badge + current section + menu icon; the links drop down. */
@@ -592,8 +592,12 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
   .intro{gap:20px;margin-bottom:40px}
   .np-hero .slide img{object-position:50% 50%}
   .hero-info{bottom:28px;gap:18px}
-  .chapters{gap:12px;margin-top:8px}
-  .chap{font-size:10px}
+  /* chapters: one row of dashes, the playing one longer; only its name shows, above the row */
+  .chapters{position:relative;gap:8px;margin-top:8px}
+  .chap{flex:1 1 0;min-width:0;padding-top:30px;font-size:11px;transition:flex-grow .6s cubic-bezier(.7,0,.2,1)}
+  .chap.on{flex-grow:3.5}
+  .chap > span:first-child{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;transition:opacity .4s}
+  .chap.on > span:first-child{opacity:1;transition-delay:.15s}
   .ctrl{width:40px;height:40px}
   .sub-badge{width:32px;height:32px;margin:0 16px 0 var(--pad-x)}
   .subnav{--sub-indent:calc(var(--pad-x) + 48px)}
@@ -672,6 +676,15 @@ body:not(.hdr-hidden) .ov-left{top:calc(var(--hdr-h) + var(--sub-h) + 48px)}
 .logo-tip svg{width:14px;height:14px;flex:none}
 .logo:hover .logo-tip,.logo:focus-visible .logo-tip{opacity:1;visibility:visible;translate:-50% 0}
 body.menu-open .logo-tip,html.locked .logo-tip{display:none}
+/* exterior gallery, phones: tall cards with the next one peeking in; swipe to
+   move (no arrows), the bar shows where you are */
+@media (max-width: 599px){
+  #exterior .ext-card{width:80vw;aspect-ratio:9/16}
+  #exterior .gal-track{gap:16px}
+  #exterior .gal-ctrl{margin-top:32px}
+  #exterior .gal-ctrl button{display:none}
+  #exterior .gal-bar{width:40vw;max-width:none;margin-left:0}
+}
 @media (hover:none){.logo-tip{display:none}}
 @media (prefers-reduced-motion: reduce){ .t-item::after,.u-link,.btn::before,.hdr,.subnav{transition:none} }
 </style>
@@ -916,8 +929,9 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
       </div>
     </section>
 
-    <!-- features: pinned scene; scroll steps between 7 states (Figma "Exterior Section").
-         States 4-6 are one photo with the camera pushing in, not separate slides. -->
+    <!-- features: pinned scene; scroll steps between 5 states (Figma "Exterior Section").
+         States 3-4 are one photo: it arrives at the wide framing (data-zoom-from)
+         and the camera pushes in, then moves on to the wheels. -->
     <section class="features scene" id="features" data-scene>
       <div class="f-intro">
         <h2 class="h2">Presence<br>with purpose</h2>
@@ -925,19 +939,18 @@ body.menu-open .logo-tip,html.locked .logo-tip{display:none}
       </div>
       <div class="fslide" data-s="0"><img src="assets/nameplate/feat1.jpg" alt="Defender OCTA front" loading="lazy"></div>
       <div class="fslide" data-s="1" style="background:#060606"><img src="assets/nameplate/feat2.jpg" alt="Defender OCTA headlights" loading="lazy"></div>
-      <div class="fslide" data-s="2"><img src="assets/nameplate/feat3.jpg" alt="Defender OCTA three-quarter view" loading="lazy"></div>
-      <div class="fslide zoom" data-s="3,4,5" data-zoom='[[-7.71,-29.81,108.82,174.17],[-1.22,-78.81,168.61,269.85],[-9,-131.72,207.55,332.19]]'>
+      <div class="fslide zoom" data-s="2,3" data-zoom='[[-1.22,-78.81,168.61,269.85],[-9,-131.72,207.55,332.19]]' data-zoom-from='[-7.71,-29.81,108.82,174.17]'>
         <div class="zbox"><div class="zstage"><img class="zimg" src="assets/nameplate/side.webp" alt="Defender OCTA side profile" loading="lazy"></div></div>
       </div>
-      <div class="fslide" data-s="6"><img src="assets/nameplate/feat5.jpg" alt="Defender OCTA rear" loading="lazy"></div>
+      <div class="fslide" data-s="4"><img src="assets/nameplate/feat5.jpg" alt="Defender OCTA rear" loading="lazy"></div>
       <div class="f-caps">
         <div class="f-cap" data-s="0"><h3 class="h2">Open mesh<br>cooling</h3><p class="body">Sharper geometric styling meets open-mesh engineering. The OCTA grille increases vital airflow, cooling the high-performance V8 engine it covers.</p></div>
         <div class="f-cap" data-s="1"><h3 class="h2">Tactical<br>lighting</h3><p class="body">Adaptive Matrix LED headlights with signature circular Daytime Running Light (DRL) illuminate the darkest routes.</p></div>
-        <div class="f-cap" data-s="4"><h3 class="h2">Continuous<br>airflow</h3><p class="body">Mirroring the front grille’s sharp open-mesh styling, the side fender intake completes OCTA’s cooling ecosystem.</p></div>
-        <div class="f-cap" data-s="5"><h3 class="h2">Command<br>the ground</h3><p class="body">Exclusive 20-inch multi-spoke wheels combine structural strength with bold design. Personalise your stance with a range of gloss and diamond finishes.</p></div>
-        <div class="f-cap" data-s="6"><h3 class="h2">Take it all<br>with you</h3><p class="body">Room for all your kit with the new optional Tail Door Gear Carrier. Finished in Gloss Black with Defender script.</p></div>
+        <div class="f-cap" data-s="2"><h3 class="h2">Continuous<br>airflow</h3><p class="body">Mirroring the front grille’s sharp open-mesh styling, the side fender intake completes OCTA’s cooling ecosystem.</p></div>
+        <div class="f-cap" data-s="3"><h3 class="h2">Command<br>the ground</h3><p class="body">Exclusive 20-inch multi-spoke wheels combine structural strength with bold design. Personalise your stance with a range of gloss and diamond finishes.</p></div>
+        <div class="f-cap" data-s="4"><h3 class="h2">Take it all<br>with you</h3><p class="body">Room for all your kit with the new optional Tail Door Gear Carrier. Finished in Gloss Black with Defender script.</p></div>
       </div>
-      <div class="f-count"><span class="f-num">01</span><span class="track"><i class="f-bar"></i></span><span>07</span></div>
+      <div class="f-count"><span class="f-num">01</span><span class="track"><i class="f-bar"></i></span><span>05</span></div>
     </section>
 
     <!-- gallery -->
@@ -1542,8 +1555,8 @@ mq.addEventListener('change', () => {
 ================================================================== */
 gsap.registerPlugin(ScrollTrigger);
 
-/* ---- header: hide on scroll down, slide back in on scroll up ---- */
-let hdrHidden = false, lastY = scrollY, hdrLock = false;
+/* ---- header: hide on scroll down, slide back in on a deliberate scroll up ---- */
+let hdrHidden = false, lastY = scrollY, hdrLock = false, upRun = 0;
 function setHdr(hide){
   if (hide === hdrHidden) return;
   hdrHidden = hide;
@@ -1553,9 +1566,18 @@ addEventListener('scroll', () => {
   if (open) return;
   if (hdrLock) { lastY = scrollY; return; }   // section-bar jump in progress
   const y = scrollY, dy = y - lastY;
-  if (Math.abs(dy) < 6) return;
-  setHdr(dy > 0 && y > 120);
   lastY = y;
+  if (!dy) return;
+  // down: hide straight away. Up: only come back once the user has kept
+  // scrolling up for a while (or is near the top), so a small nudge back
+  // inside a pinned, animated section doesn't drop the header over it
+  if (dy > 0) { upRun = 0; if (y > 120 && dy > 2) setHdr(true); return; }
+  if (y < 120) { upRun = 0; setHdr(false); return; }
+  // inside a pinned, animated section (e.g. the exterior slides) scrolling up
+  // steps back through it, so the header stays out of the way until you leave it
+  if (ScrollTrigger.getAll().some(t => t.pin && t.isActive)) { upRun = 0; return; }
+  upRun -= dy;
+  if (upRun > Math.max(400, innerHeight * .5)) setHdr(false);
 }, {passive:true});
 
 /* ---- hero chapters (stand-in for the hero video) ---- */
@@ -1706,6 +1728,7 @@ addEventListener('scroll', () => {
     hdrLock = true;
     const land = () => {
       scrollTo({top: to, behavior: 'instant'});
+      if (to < 120) setHdr(false);   // back at the very top: the main header is there too
       ScrollTrigger.update();
       requestAnimationFrame(() => requestAnimationFrame(() => { hdrLock = false; lastY = scrollY; }));
     };
@@ -1822,7 +1845,10 @@ $$('.tx').forEach(tx => {
   draw();
   addEventListener('resize', draw);
   const tl = gsap.timeline({defaults:{ease:'power2.in'},
-    scrollTrigger:{trigger:tx,start:'top top',end:'+=190%',pin:stage,scrub:.6,invalidateOnRefresh:true}});
+    scrollTrigger:{trigger:tx,start:'top top',end:'+=190%',pin:stage,scrub:.6,invalidateOnRefresh:true,
+      // never left resting part-way: when scrolling stops it finishes towards
+      // the nearer end, so overshooting the first slide drops back onto it
+      snap:{snapTo:[0, 1], directional:false, delay:.12, duration:{min:.3, max:.9}, ease:'power2.inOut'}}});
   // phase 1 (first third): the framed square grows out of nothing
   // phase 2: the square opens up to fill the screen
   tl.to(st,{p:1,duration:1.5,ease:'none',onUpdate:draw},0)
@@ -1927,7 +1953,13 @@ function scene(sec, opts = {}){
       gsap.killTweensOf([fromL, toL]);
       layers.forEach(l => gsap.set(l,{zIndex:l === toL ? 2 : l === fromL ? 1 : 0}));
       layers.forEach(l => { if (l !== toL && l !== fromL) gsap.set(l,{autoAlpha:0}); });
-      setZoom(toL, i, 0);
+      // a zoom photo reached going forwards arrives at its wide framing,
+      // then the camera pushes in to this state's framing
+      const from = dir > 0 && toL.dataset.zoomFrom && JSON.parse(toL.dataset.zoomFrom);
+      if (from) {
+        gsap.set($('.zimg', toL),{left:from[0] + '%', top:from[1] + '%', width:from[2] + '%', height:from[3] + '%'});
+        gsap.delayedCall(.5, () => { if (cur === i) setZoom(toL, i, 1.5); });
+      } else setZoom(toL, i, 0);
       gsap.fromTo(toL,{autoAlpha:0},{autoAlpha:1,duration:.9,ease:'power2.inOut',delay:.15,
         onComplete:() => gsap.set(fromL,{autoAlpha:0})});
       const settle = toL.querySelector('.zbox') || $$(':scope > img', toL);
@@ -1950,11 +1982,65 @@ function scene(sec, opts = {}){
     if (bar) gsap.to(bar,{scaleX:(i + 1) / n,duration:.6,ease:'power2.out'});
   };
 
-  ScrollTrigger.create({trigger:sec,start:'top top',
+  // 2px early so the very start of the scene (where the square transition
+  // hands over, and where a snap back lands) counts as inside it
+  ScrollTrigger.create({trigger:sec,start:'top top+=2',
     onEnter:() => { gsap.set(sec,{visibility:'visible'}); showText(true); },
     onLeaveBack:() => { gsap.set(sec,{visibility:'hidden'}); showText(false); }});
-  ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (n - .3),pin:true,
+  const pin = ScrollTrigger.create({trigger:sec,start:'top top',end:() => '+=' + innerHeight * (n - .3),pin:true,
+    // when scrolling stops, settle on a slide rather than between two
+    // (slide 1 rests a few px inside the scene so it counts as active there)
+    // (and 1: stopping just past the last slide settles on out of the scene, not back)
+    snap:{snapTo:[.003, ...Array.from({length:n - 1}, (_, k) => (k + 1.5) / n), 1], delay:.12, duration:{min:.3, max:.8}, ease:'power2.inOut'},
     onUpdate(self){ goTo(Math.min(n - 1, Math.floor(self.progress * n * .999))); }});
+
+  /* one gesture = one slide. A trackpad swipe (and its momentum), a wheel
+     click or a touch swipe moves exactly one slide; the rest of that gesture
+     is swallowed. Past the first / last slide the page scrolls on as normal. */
+  const posOf = i => pin.start + (pin.end - pin.start) * (i === 0 ? .003 : (i + .5) / n);
+  let lockUntil = 0, lastStep = 0, lastWheel = 0, peak = 0, low = 0, lastDir = 0, acc = 0, stepped = false, wasIn = false;
+  const go = i => scrollTo(0, Math.round(posOf(i)));
+  const step = dir => { stepped = true; lastStep = performance.now(); lockUntil = lastStep + 300; go(cur + dir); };
+  // read the scroll position directly (the trigger's own flag lags a frame)
+  const inPin = () => scrollY >= pin.start && scrollY <= pin.end;
+  const canStep = dir => cur + dir >= 0 && cur + dir <= n - 1;
+  addEventListener('wheel', e => {
+    const now = performance.now(), d = e.deltaY, a = Math.abs(d), dir = Math.sign(d);
+    // a new gesture: a pause, a change of direction, or a burst of speed after
+    // it had been fading (trackpad momentum only fades, so speed picking up
+    // again is a new swipe; a swipe's own wind-up at the start doesn't count)
+    const paused = now - lastWheel > 160;
+    // (a speed-up only counts well after a step: when the finger lifts, the
+    // trackpad's momentum can kick in faster, which is still the same swipe)
+    const burst = now - lastStep > 650 && low < peak * .4 && a > Math.max(20, low * 3);
+    const fresh = paused || (dir && dir !== lastDir) || burst;
+    // peak: fastest point of this swipe; low: slowest point since that peak
+    if (fresh || a >= peak) peak = low = a; else low = Math.min(low, a);
+    const inside = inPin() && !e.ctrlKey;
+    if (fresh) { stepped = false; acc = 0; }
+    if (inside && !wasIn && !fresh && d) {
+      // arrived mid-swipe (e.g. still moving after the square transition):
+      // land on the first slide (or the last, from below) and swallow the rest
+      stepped = true; e.preventDefault(); go(dir > 0 ? 0 : n - 1);
+    }
+    wasIn = inside; lastWheel = now; if (dir) lastDir = dir;
+    if (!inside || !d) return;
+    if (!canStep(dir)) { if (stepped) e.preventDefault(); return; }   // edge: leave the scene (but not on leftover momentum)
+    e.preventDefault();
+    if (stepped || now < lockUntil) return;
+    acc += d;
+    if (Math.abs(acc) > 24) step(dir);
+  }, {passive:false});
+  let ty = null, tStepped = false;
+  addEventListener('touchstart', e => { ty = inPin() ? e.touches[0].clientY : null; tStepped = false; }, {passive:true});
+  addEventListener('touchmove', e => {
+    if (ty === null || !inPin()) return;
+    const dy = ty - e.touches[0].clientY, dir = dy > 0 ? 1 : -1;
+    if (Math.abs(dy) < 6) return;
+    if (!canStep(dir) && !tStepped) { ty = null; return; }   // edge: let the page scroll on
+    e.preventDefault();
+    if (!tStepped && Math.abs(dy) > 40 && performance.now() > lockUntil) { tStepped = true; step(dir); }
+  }, {passive:false});
 }
 scene($('#features'),{intro:$('#features .f-intro')});
 scene($('#intScene'));
@@ -2083,7 +2169,12 @@ $$('[data-gallery]').forEach(g => {
     prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft > max - 4;
   };
   track.addEventListener('scroll', upd, {passive:true}); addEventListener('resize', upd); upd();
-  gsap.from(track.children,{x:80,autoAlpha:0,duration:1,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:track,start:'top 85%',once:true}});
+  // entrance: the whole strip slides in as one and the photos fade in turn.
+  // (moving the photos themselves fought the strip's scroll snapping and juddered)
+  // refreshPriority -1: measured after the pinned scenes above it, or it fires too early
+  const tl = gsap.timeline({scrollTrigger:{trigger:track,start:'top 85%',once:true,refreshPriority:-1}});
+  tl.from(track,{x:80,duration:1.1,ease:'power3.out'},0)
+    .from(track.children,{autoAlpha:0,duration:.9,stagger:.1,ease:'power2.out'},0);
 });
 
 /* ---- performance accordions ---- */
